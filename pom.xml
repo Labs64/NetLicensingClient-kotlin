@@ -10,7 +10,7 @@
     <packaging>pom</packaging>
     <name>Labs64 :: NetLicensing :: Client (Kotlin) :: Parent</name>
     <description>Kotlin client for the Labs64 NetLicensing RESTful API</description>
-    <url>https://github.com/Labs64/NetLicensingClient-kotlin</url>
+    <url>https://netlicensing.io</url>
 
     <organization>
         <name>Labs64 GmbH</name>
