@@ -7,7 +7,6 @@ import com.labs64.netlicensing.schema.SchemaFunction
 import com.labs64.netlicensing.schema.context.Item
 
 class ItemToLicensingModelPropertiesConverter : Converter<Item, LicensingModelProperties> {
-
     @Throws(ConversionException::class)
     override fun convert(source: Item?): LicensingModelProperties {
         source?.let {
@@ -15,9 +14,10 @@ class ItemToLicensingModelPropertiesConverter : Converter<Item, LicensingModelPr
                 val sourceType = if (source.type != null) source.type else "<null>"
                 throw ConversionException(
                     String.format(
-                        "Wrong item type '%s', expected '%s'", sourceType,
-                        Constants.Utility.LICENSING_MODEL_PROPERTIES
-                    )
+                        "Wrong item type '%s', expected '%s'",
+                        sourceType,
+                        Constants.Utility.LICENSING_MODEL_PROPERTIES,
+                    ),
                 )
             }
         }
@@ -26,5 +26,7 @@ class ItemToLicensingModelPropertiesConverter : Converter<Item, LicensingModelPr
         return LicensingModelPropertiesImpl(name)
     }
 
-    private class LicensingModelPropertiesImpl(override val name: String) : LicensingModelProperties
+    private class LicensingModelPropertiesImpl(
+        override val name: String,
+    ) : LicensingModelProperties
 }

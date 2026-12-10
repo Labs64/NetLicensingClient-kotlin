@@ -6,12 +6,13 @@ import com.labs64.netlicensing.domain.entity.LicenseTemplate
 import com.labs64.netlicensing.domain.entity.ProductModule
 import com.labs64.netlicensing.domain.vo.Currency
 import com.labs64.netlicensing.domain.vo.LicenseType
+import jakarta.ws.rs.core.MultivaluedMap
 import java.math.BigDecimal
 import java.util.ArrayList
-import javax.ws.rs.core.MultivaluedMap
 
-class LicenseTemplateImpl : BaseEntityImpl(), LicenseTemplate {
-
+class LicenseTemplateImpl :
+    BaseEntityImpl(),
+    LicenseTemplate {
     override var productModule: ProductModule? = null
         set(productModule) {
             productModule?.licenseTemplates?.add(this)
@@ -26,11 +27,11 @@ class LicenseTemplateImpl : BaseEntityImpl(), LicenseTemplate {
 
     override var currency: Currency? = null
 
-    override var automatic: Boolean? = java.lang.Boolean.FALSE
+    override var automatic: Boolean? = null
 
-    override var hidden: Boolean? = java.lang.Boolean.FALSE
+    override var hidden: Boolean? = null
 
-    override var hideLicenses: Boolean? = java.lang.Boolean.FALSE
+    override var hideLicenses: Boolean? = null
 
     override var licenses: MutableCollection<License>? = null
         get() {

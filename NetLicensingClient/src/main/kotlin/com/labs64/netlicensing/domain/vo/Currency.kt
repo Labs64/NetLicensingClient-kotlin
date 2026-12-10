@@ -1,30 +1,27 @@
 package com.labs64.netlicensing.domain.vo
 
-import org.apache.commons.lang3.StringUtils
-
-enum class Currency() {
-    NONE, EUR, USD;
+/** Currencies of prices. `NONE` stands for an empty value. */
+enum class Currency {
+    NONE,
+    EUR,
+    USD,
+    ;
 
     companion object {
-
+        /**
+         * Returns the currency with the given code, ignoring case; [NONE] for a blank value.
+         *
+         * @throws IllegalArgumentException for an unknown code.
+         */
         fun parseValue(value: String?): Currency {
-            for (currency in Currency.values()) {
-                if (currency.name.equals(value!!, ignoreCase = true)) {
-                    return currency
-                }
-            }
-            if (value != null && StringUtils.isBlank(value)) {
+            if (value != null && value.isBlank()) {
                 return NONE
             }
-            throw IllegalArgumentException(value)
+            return entries.firstOrNull { it.name.equals(value, ignoreCase = true) }
+                ?: throw IllegalArgumentException("Unknown currency: $value")
         }
 
-        fun parseValueSafe(value: String): Currency? {
-            try {
-                return parseValue(value)
-            } catch (e: IllegalArgumentException) {
-                return null
-            }
-        }
+        /** Like [parseValue], but returns null for an unknown code. */
+        fun parseValueSafe(value: String?): Currency? = entries.firstOrNull { it.name.equals(value, ignoreCase = true) }
     }
 }

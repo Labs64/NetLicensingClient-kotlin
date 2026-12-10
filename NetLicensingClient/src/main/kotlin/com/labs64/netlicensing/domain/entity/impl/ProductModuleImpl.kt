@@ -4,11 +4,12 @@ import com.labs64.netlicensing.domain.Constants
 import com.labs64.netlicensing.domain.entity.LicenseTemplate
 import com.labs64.netlicensing.domain.entity.Product
 import com.labs64.netlicensing.domain.entity.ProductModule
+import jakarta.ws.rs.core.MultivaluedMap
 import java.util.ArrayList
-import javax.ws.rs.core.MultivaluedMap
 
-class ProductModuleImpl : BaseEntityImpl(), ProductModule {
-
+class ProductModuleImpl :
+    BaseEntityImpl(),
+    ProductModule {
     override var name: String? = null
 
     override var licensingModel: String? = null

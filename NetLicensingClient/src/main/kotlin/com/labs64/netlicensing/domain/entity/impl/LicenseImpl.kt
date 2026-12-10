@@ -6,19 +6,20 @@ import com.labs64.netlicensing.domain.entity.LicenseTemplate
 import com.labs64.netlicensing.domain.entity.LicenseTransactionJoin
 import com.labs64.netlicensing.domain.entity.Licensee
 import com.labs64.netlicensing.domain.vo.Currency
+import jakarta.ws.rs.core.MultivaluedMap
 import java.math.BigDecimal
 import java.util.ArrayList
-import javax.ws.rs.core.MultivaluedMap
 
-class LicenseImpl : BaseEntityImpl(), License {
-
+class LicenseImpl :
+    BaseEntityImpl(),
+    License {
     override var name: String? = null
 
     override var price: BigDecimal? = null
 
     override var currency: Currency? = null
 
-    override var hidden: Boolean? = java.lang.Boolean.FALSE
+    override var hidden: Boolean? = null
 
     override var licensee: Licensee? = null
         set(licensee) {
@@ -46,8 +47,7 @@ class LicenseImpl : BaseEntityImpl(), License {
     override fun asPropertiesMap(): MultivaluedMap<String, Any> {
         val map = super.asPropertiesMap()
         map.add(Constants.NAME, name)
-        map.add(Constants.PRICE, price)
-        map.add(Constants.CURRENCY, currency)
+        // price and currency are read-only on licenses: NetLicensing copies them from the license template.
         map.add(Constants.License.HIDDEN, hidden)
         return map
     }

@@ -5,7 +5,6 @@ import com.labs64.netlicensing.provider.auth.TokenAuthentication
 import com.labs64.netlicensing.provider.auth.UsernamePasswordAuthentication
 
 abstract class AbstractRestProvider : RestProvider {
-
     protected var authentication: Authentication? = null
         private set
 
@@ -17,7 +16,10 @@ abstract class AbstractRestProvider : RestProvider {
         return this
     }
 
-    override fun authenticate(username: String, password: String): RestProvider {
+    override fun authenticate(
+        username: String,
+        password: String,
+    ): RestProvider {
         authentication = UsernamePasswordAuthentication(username, password)
         return this
     }

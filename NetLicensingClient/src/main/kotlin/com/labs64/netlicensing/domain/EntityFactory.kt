@@ -1,9 +1,11 @@
 package com.labs64.netlicensing.domain
 
+import com.labs64.netlicensing.domain.entity.Bundle
 import com.labs64.netlicensing.domain.entity.Country
 import com.labs64.netlicensing.domain.entity.License
 import com.labs64.netlicensing.domain.entity.LicenseTemplate
 import com.labs64.netlicensing.domain.entity.Licensee
+import com.labs64.netlicensing.domain.entity.Notification
 import com.labs64.netlicensing.domain.entity.PaymentMethod
 import com.labs64.netlicensing.domain.entity.Product
 import com.labs64.netlicensing.domain.entity.ProductModule
@@ -20,12 +22,14 @@ import com.labs64.netlicensing.exception.WrongResponseFormatException
 import com.labs64.netlicensing.schema.context.Item
 import com.labs64.netlicensing.schema.context.Netlicensing
 import com.labs64.netlicensing.schema.converter.Converter
+import com.labs64.netlicensing.schema.converter.ItemToBundleConverter
 import com.labs64.netlicensing.schema.converter.ItemToCountryConverter
 import com.labs64.netlicensing.schema.converter.ItemToLicenseConverter
 import com.labs64.netlicensing.schema.converter.ItemToLicenseTemplateConverter
 import com.labs64.netlicensing.schema.converter.ItemToLicenseTypePropertiesConverter
 import com.labs64.netlicensing.schema.converter.ItemToLicenseeConverter
 import com.labs64.netlicensing.schema.converter.ItemToLicensingModelPropertiesConverter
+import com.labs64.netlicensing.schema.converter.ItemToNotificationConverter
 import com.labs64.netlicensing.schema.converter.ItemToPaymentMethodConverter
 import com.labs64.netlicensing.schema.converter.ItemToProductConverter
 import com.labs64.netlicensing.schema.converter.ItemToProductModuleConverter
@@ -33,129 +37,112 @@ import com.labs64.netlicensing.schema.converter.ItemToTokenConverter
 import com.labs64.netlicensing.schema.converter.ItemToTransactionConverter
 import com.labs64.netlicensing.schema.converter.ItemsToValidationResultConverter
 import com.labs64.netlicensing.util.Visitable
-import java.util.concurrent.ConcurrentHashMap
 
+/** Turns response items into entities. */
 class EntityFactory {
-    private val entityToConverterMap = HashMap<Class<*>, Class<*>>()
-
-    init {
-        entityToConverterMap[Country::class.java] = ItemToCountryConverter::class.java
-        entityToConverterMap[LicenseTypeProperties::class.java] = ItemToLicenseTypePropertiesConverter::class.java
-        entityToConverterMap[LicensingModelProperties::class.java] = ItemToLicensingModelPropertiesConverter::class.java
-        entityToConverterMap[Product::class.java] = ItemToProductConverter::class.java
-        entityToConverterMap[ProductModule::class.java] = ItemToProductModuleConverter::class.java
-        entityToConverterMap[LicenseTemplate::class.java] = ItemToLicenseTemplateConverter::class.java
-        entityToConverterMap[Licensee::class.java] = ItemToLicenseeConverter::class.java
-        entityToConverterMap[License::class.java] = ItemToLicenseConverter::class.java
-        entityToConverterMap[PaymentMethod::class.java] = ItemToPaymentMethodConverter::class.java
-        entityToConverterMap[Token::class.java] = ItemToTokenConverter::class.java
-        entityToConverterMap[Transaction::class.java] = ItemToTransactionConverter::class.java
-    }
-
-    private var convertersCache: MutableMap<Class<*>, Converter<Item, *>>? = ConcurrentHashMap()
-
     @Throws(NetLicensingException::class)
-    fun <T : Any> createPage(netlicensing: Netlicensing?, entityClass: Class<T>): Page<T> {
-        if (netlicensing?.items != null) {
-            val entities = ArrayList<T>()
-            val linkedEntities = ArrayList<Any>()
+    fun <T : Any> createPage(
+        netlicensing: Netlicensing?,
+        entityClass: Class<T>,
+    ): Page<T> {
+        val items = netlicensing?.items ?: throw WrongResponseFormatException("Service response is not a page response")
+        val entities = ArrayList<T>()
+        val linkedEntities = ArrayList<Any>()
 
-            for (item in netlicensing.items.item) {
-                val itemEntityClass = getEntityClassByItemType(item)
-                if (entityClass.isAssignableFrom(itemEntityClass)) {
-                    entities.add(converterFor(entityClass).convert(item))
-                } else {
-                    linkedEntities.add(converterFor(itemEntityClass).convert(item))
-                }
+        for (item in items.item) {
+            // Item types this client does not know (added to the API later) are skipped.
+            val itemEntityClass = entityClassOf(item) ?: continue
+            if (entityClass.isAssignableFrom(itemEntityClass)) {
+                entities.add(convert(item, entityClass))
+            } else {
+                linkedEntities.add(convert(item, itemEntityClass))
             }
+        }
 
-            if (!linkedEntities.isEmpty()) {
-                for (entity in entities) {
-                    if (Visitable::class.java.isAssignableFrom(entity.javaClass)) {
-                        try {
-                            (entity as Visitable).accept(LinkedEntitiesPopulator(linkedEntities))
-                        } catch (e: Exception) {
-                            throw ConversionException("Error processing linked entities")
-                        }
+        if (linkedEntities.isNotEmpty()) {
+            for (entity in entities) {
+                if (entity is Visitable) {
+                    try {
+                        entity.accept(LinkedEntitiesPopulator(linkedEntities))
+                    } catch (e: Exception) {
+                        throw ConversionException("Error processing linked entities", e)
                     }
                 }
             }
-
-            return PageImpl.createInstance(
-                entities,
-                netlicensing.items.pagenumber,
-                netlicensing.items.itemsnumber,
-                netlicensing.items.totalpages,
-                netlicensing.items.totalitems,
-                netlicensing.items.hasnext
-            )
-        } else {
-            throw WrongResponseFormatException("Service response is not a page response")
         }
+
+        return PageImpl.createInstance(
+            entities,
+            items.pagenumber,
+            items.itemsnumber,
+            items.totalpages,
+            items.totalitems,
+            items.hasnext,
+        )
     }
 
     @Suppress("UNCHECKED_CAST")
     @Throws(NetLicensingException::class)
-    fun <T> create(netlicensing: Netlicensing, entityClass: Class<T>): T {
+    fun <T> create(
+        netlicensing: Netlicensing,
+        entityClass: Class<T>,
+    ): T {
         if (entityClass == ValidationResult::class.java) {
             return ItemsToValidationResultConverter().convert(netlicensing) as T
-        } else {
-            val item = findSuitableItemOfType(netlicensing, entityClass)
+        }
+        val item =
+            netlicensing.items?.item?.firstOrNull { isItemOfType(it, entityClass) }
+                ?: throw WrongResponseFormatException(
+                    "Service response doesn't contain item of type " + entityClass.simpleName,
+                )
+        return convert(item, entityClass)
+    }
+
+    private fun <T> convert(
+        item: Item,
+        entityClass: Class<T>,
+    ): T {
+        try {
             return converterFor(entityClass).convert(item)
+        } catch (e: NetLicensingException) {
+            throw e
+        } catch (e: Exception) {
+            throw ConversionException("Could not convert item of type '${item.type}': ${e.message}", e)
         }
     }
 
-    @Throws(WrongResponseFormatException::class)
-    private fun findSuitableItemOfType(netlicensing: Netlicensing, type: Class<*>): Item {
-        if (netlicensing.items != null) {
-            for (item in netlicensing.items.item) {
-                if (isItemOfType(item, type)) {
-                    return item
-                }
-            }
-        }
-        throw WrongResponseFormatException("Service response doesn't contain item of type " + type.canonicalName)
-    }
+    private fun isItemOfType(
+        item: Item,
+        type: Class<*>,
+    ): Boolean = type.simpleName == item.type || type.simpleName == item.type + "Properties"
 
-    private fun isItemOfType(item: Item, type: Class<*>): Boolean {
-        return type.simpleName == item.type || type.simpleName == item.type + "Properties"
-    }
-
-    @Throws(WrongResponseFormatException::class)
-    private fun getEntityClassByItemType(item: Item): Class<*> {
-        val itemType = item.type
-        val itemTypeProps = itemType + "Properties"
-        for (entityClass in entityToConverterMap.keys) {
-            if (entityClass.simpleName == itemType || entityClass.simpleName == itemTypeProps) {
-                return entityClass
-            }
-        }
-        throw WrongResponseFormatException("Service response contains unexpected item type $itemType")
-    }
+    private fun entityClassOf(item: Item): Class<*>? = CONVERTERS.keys.firstOrNull { isItemOfType(item, it) }
 
     @Suppress("UNCHECKED_CAST")
     private fun <T> converterFor(entityClass: Class<T>): Converter<Item, T> {
-        var converter: Converter<Item, T>? = null
-        try {
-            if (!convertersCache!!.isEmpty() && convertersCache!!.get(entityClass) != null) {
-                converter = convertersCache.let { convertersCache!!.get(entityClass) as Converter<Item, T> }
-            }
-        } catch (e: ClassCastException) {
-            throw RuntimeException("Wrong converter type found for entity class " + entityClass.canonicalName)
-        }
+        val converter =
+            CONVERTERS[entityClass]
+                ?: throw IllegalArgumentException("No converter is found for entity of class " + entityClass.name)
+        return converter as Converter<Item, T>
+    }
 
-        if (converter == null) {
-            val converterClass = entityToConverterMap[entityClass]
-                ?: throw IllegalArgumentException("No converter is found for entity of class " + entityClass.canonicalName)
-            try {
-                converter = converterClass.newInstance() as Converter<Item, T>
-                convertersCache!!.put(entityClass, converter)
-            } catch (e: InstantiationException) {
-                throw RuntimeException("Can not instantiate converter of class " + converterClass.canonicalName)
-            } catch (e: IllegalAccessException) {
-                throw RuntimeException("Can not instantiate converter of class " + converterClass.canonicalName)
-            }
-        }
-        return converter
+    private companion object {
+        /** Converters by entity type. They hold no state, so one instance of each serves all threads. */
+        val CONVERTERS: Map<Class<*>, Converter<Item, *>> =
+            linkedMapOf(
+                Country::class.java to ItemToCountryConverter(),
+                LicenseTypeProperties::class.java to ItemToLicenseTypePropertiesConverter(),
+                LicensingModelProperties::class.java to ItemToLicensingModelPropertiesConverter(),
+                Product::class.java to ItemToProductConverter(),
+                ProductModule::class.java to ItemToProductModuleConverter(),
+                LicenseTemplate::class.java to ItemToLicenseTemplateConverter(),
+                Licensee::class.java to ItemToLicenseeConverter(),
+                License::class.java to ItemToLicenseConverter(),
+                PaymentMethod::class.java to ItemToPaymentMethodConverter(),
+                Token::class.java to ItemToTokenConverter(),
+                Transaction::class.java to ItemToTransactionConverter(),
+                Bundle::class.java to ItemToBundleConverter(),
+                Notification::class.java to ItemToNotificationConverter(),
+            )
     }
 }

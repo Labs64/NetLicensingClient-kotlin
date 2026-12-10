@@ -5,66 +5,86 @@ import com.labs64.netlicensing.domain.entity.ProductModule
 import com.labs64.netlicensing.domain.vo.Context
 import com.labs64.netlicensing.domain.vo.Page
 import com.labs64.netlicensing.exception.NetLicensingException
+import com.labs64.netlicensing.service.Requests.paramIfSet
 import com.labs64.netlicensing.util.CheckUtils
-import org.apache.commons.lang3.StringUtils
-import java.util.HashMap
 
+/** Product modules: parts of a product, each with its own licensing model. */
 object ProductModuleService {
-
+    /** Creates a product module in the product [productNumber]. */
     @Throws(NetLicensingException::class)
+    @JvmStatic
     fun create(
         context: Context,
         productNumber: String,
-        productModule: ProductModule
-    ): ProductModule? {
-        CheckUtils.paramNotNull(productModule, "productNumber")
-
-        val form = productModule.asRequestForm()
-        if (StringUtils.isNotBlank(productNumber)) {
-            form.param(Constants.Product.PRODUCT_NUMBER, productNumber)
-        }
-        return NetLicensingService.getInstance()
-            ?.post(context, Constants.ProductModule.ENDPOINT_PATH, form, ProductModule::class.java)
+        productModule: ProductModule,
+    ): ProductModule {
+        CheckUtils.paramNotEmpty(productNumber, "productNumber")
+        CheckUtils.paramNotNull(productModule, "productModule")
+        val form = productModule.asRequestForm().paramIfSet(Constants.Product.PRODUCT_NUMBER, productNumber)
+        return Requests.postItem(context, Constants.ProductModule.ENDPOINT_PATH, form, ProductModule::class.java)
     }
 
+    /** Returns the product module with the given number. */
     @Throws(NetLicensingException::class)
-    operator fun get(context: Context, number: String): ProductModule? {
-        CheckUtils.paramNotEmpty(number, "number")
-        val params = HashMap<String, Any?>()
-        return NetLicensingService.getInstance()
-            ?.get(context, Constants.ProductModule.ENDPOINT_PATH + "/" + number, params, ProductModule::class.java)
-    }
-
-    @Throws(NetLicensingException::class)
-    fun list(context: Context, filter: String?): Page<ProductModule>? {
-        val params = HashMap<String, Any?>()
-        if (StringUtils.isNotBlank(filter)) {
-            params[Constants.FILTER] = filter
-        }
-        return NetLicensingService.getInstance()
-            ?.list(context, Constants.ProductModule.ENDPOINT_PATH, params, ProductModule::class.java)
-    }
-
-    @Throws(NetLicensingException::class)
-    fun update(
+    @JvmStatic
+    fun get(
         context: Context,
         number: String,
-        productModule: ProductModule
-    ): ProductModule? {
+    ): ProductModule {
         CheckUtils.paramNotEmpty(number, "number")
-        CheckUtils.paramNotNull(productModule, "productModule")
-
-        return NetLicensingService.getInstance()?.post(
-            context, Constants.ProductModule.ENDPOINT_PATH + "/" + number,
-            productModule.asRequestForm(), ProductModule::class.java
+        return NetLicensingService.get(
+            context,
+            Requests.path(Constants.ProductModule.ENDPOINT_PATH, number),
+            HashMap(),
+            ProductModule::class.java,
         )
     }
 
+    /** Returns one page of product modules; [filter] is optional, for example `page=0;items=50`. */
     @Throws(NetLicensingException::class)
-    fun delete(context: Context, number: String, forceCascade: Boolean) {
+    @JvmStatic
+    fun list(
+        context: Context,
+        filter: String?,
+    ): Page<ProductModule> =
+        NetLicensingService.list(
+            context,
+            Constants.ProductModule.ENDPOINT_PATH,
+            Requests.filter(filter),
+            ProductModule::class.java,
+        )
+
+    /** Updates the product module with the given number. */
+    @Throws(NetLicensingException::class)
+    @JvmStatic
+    fun update(
+        context: Context,
+        number: String,
+        productModule: ProductModule,
+    ): ProductModule {
         CheckUtils.paramNotEmpty(number, "number")
-        val params = HashMap<String, Any?>()
-        params[Constants.CASCADE] = forceCascade
-        NetLicensingService.getInstance()?.delete(context, Constants.ProductModule.ENDPOINT_PATH + "/" + number, params)
+        CheckUtils.paramNotNull(productModule, "productModule")
+        return Requests.postItem(
+            context,
+            Requests.path(Constants.ProductModule.ENDPOINT_PATH, number),
+            productModule.asRequestForm(),
+            ProductModule::class.java,
+        )
+    }
+
+    /** Deletes the product module; [forceCascade] also deletes what depends on it. */
+    @Throws(NetLicensingException::class)
+    @JvmStatic
+    fun delete(
+        context: Context,
+        number: String,
+        forceCascade: Boolean,
+    ) {
+        CheckUtils.paramNotEmpty(number, "number")
+        NetLicensingService.delete(
+            context,
+            Requests.path(Constants.ProductModule.ENDPOINT_PATH, number),
+            Requests.cascade(forceCascade),
+        )
     }
 }

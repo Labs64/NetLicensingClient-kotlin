@@ -1,7 +1,6 @@
 package com.labs64.netlicensing.domain.entity
 
 interface Product : BaseEntity {
-
     var name: String?
 
     var version: String?

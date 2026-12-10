@@ -14,65 +14,79 @@ import com.labs64.netlicensing.schema.SchemaFunction
 import com.labs64.netlicensing.schema.context.Item
 import com.labs64.netlicensing.util.DateUtils
 import java.util.ArrayList
-import javax.xml.bind.DatatypeConverter
 
 class ItemToTransactionConverter : ItemToEntityBaseConverter<Transaction>() {
-
     @Throws(ConversionException::class)
     override fun convert(source: Item?): Transaction {
         val target = super.convert(source)
         source?.let {
-            target.status = TransactionStatus.valueOf(
-                SchemaFunction.propertyByName(
-                    source.property,
-                    Constants.Transaction.STATUS
+            target.status =
+                TransactionStatus.parseValueSafe(
+                    SchemaFunction
+                        .propertyByName(
+                            source.property,
+                            Constants.Transaction.STATUS,
+                        ).value,
                 )
-                    .value
-            )
-            target.source = TransactionSource.valueOf(
-                SchemaFunction.propertyByName(
-                    source.property,
-                    Constants.Transaction.SOURCE
+            target.source =
+                TransactionSource.parseValueSafe(
+                    SchemaFunction
+                        .propertyByName(
+                            source.property,
+                            Constants.Transaction.SOURCE,
+                        ).value,
                 )
-                    .value
-            )
             if (SchemaFunction.propertyByName(source.property, Constants.Transaction.GRAND_TOTAL).value != null) {
-                target.grandTotal = DatatypeConverter.parseDecimal(
-                    SchemaFunction.propertyByName(
-                        source.property,
-                        Constants.Transaction.GRAND_TOTAL
-                    ).value
-                )
+                target.grandTotal =
+                    java.math.BigDecimal(
+                        SchemaFunction
+                            .propertyByName(
+                                source.property,
+                                Constants.Transaction.GRAND_TOTAL,
+                            ).value,
+                    )
             }
             if (SchemaFunction.propertyByName(source.property, Constants.DISCOUNT).value != null) {
-                target.discount = DatatypeConverter.parseDecimal(
-                    SchemaFunction.propertyByName(
-                        source.property,
-                        Constants.DISCOUNT
-                    ).value
-                )
+                target.discount =
+                    java.math.BigDecimal(
+                        SchemaFunction
+                            .propertyByName(
+                                source.property,
+                                Constants.DISCOUNT,
+                            ).value,
+                    )
             }
             if (SchemaFunction.propertyByName(source.property, Constants.CURRENCY).value != null) {
-                target.currency = Currency.valueOf(
-                    SchemaFunction.propertyByName(
-                        source.property,
-                        Constants.CURRENCY
-                    ).value
-                )
+                target.currency =
+                    Currency.parseValueSafe(
+                        SchemaFunction
+                            .propertyByName(
+                                source.property,
+                                Constants.CURRENCY,
+                            ).value,
+                    )
             }
             if (SchemaFunction.propertyByName(source.property, Constants.Transaction.DATE_CREATED).value != null) {
-                target.dateCreated = DateUtils.parseDate(
-                    SchemaFunction.propertyByName(
-                        source.property, Constants.Transaction.DATE_CREATED
-                    ).value
-                ).time
+                target.dateCreated =
+                    DateUtils
+                        .parseDate(
+                            SchemaFunction
+                                .propertyByName(
+                                    source.property,
+                                    Constants.Transaction.DATE_CREATED,
+                                ).value,
+                        ).time
             }
             if (SchemaFunction.propertyByName(source.property, Constants.Transaction.DATE_CLOSED).value != null) {
-                target.dateClosed = DateUtils.parseDate(
-                    SchemaFunction.propertyByName(
-                        source.property, Constants.Transaction.DATE_CLOSED
-                    ).value
-                ).time
+                target.dateClosed =
+                    DateUtils
+                        .parseDate(
+                            SchemaFunction
+                                .propertyByName(
+                                    source.property,
+                                    Constants.Transaction.DATE_CLOSED,
+                                ).value,
+                        ).time
             }
 
             // Custom properties
@@ -88,12 +102,12 @@ class ItemToTransactionConverter : ItemToEntityBaseConverter<Transaction>() {
                     val licenseTransactionJoin = LicenseTransactionJoinImpl()
                     val transaction = TransactionImpl()
                     transaction.number =
-                            SchemaFunction.propertyByName(list.property, Constants.Transaction.TRANSACTION_NUMBER).value
+                        SchemaFunction.propertyByName(list.property, Constants.Transaction.TRANSACTION_NUMBER).value
                     licenseTransactionJoin.transaction = transaction
 
                     val license = LicenseImpl()
                     license.number =
-                            SchemaFunction.propertyByName(list.property, Constants.License.LICENSE_NUMBER).value
+                        SchemaFunction.propertyByName(list.property, Constants.License.LICENSE_NUMBER).value
                     licenseTransactionJoin.license = license
                     licenseTransactionJoins.add(licenseTransactionJoin)
                 }
@@ -104,7 +118,5 @@ class ItemToTransactionConverter : ItemToEntityBaseConverter<Transaction>() {
         return target
     }
 
-    public override fun newTarget(): Transaction {
-        return TransactionImpl()
-    }
+    public override fun newTarget(): Transaction = TransactionImpl()
 }

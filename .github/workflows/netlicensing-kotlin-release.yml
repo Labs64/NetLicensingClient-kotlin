@@ -1,0 +1,58 @@
+name: Kotlin Client - Release
+
+# Creates the GitHub release and tag of the version in pom.xml, attaches the library, sources and demo jars, and
+# generates release notes from the pull requests merged since the previous release. Edit the notes afterwards into
+# "New", "Fixed" and "Behaviour change". Start it by hand on master after the version was bumped.
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    uses: ./.github/workflows/netlicensing-kotlin-ci.yml
+
+  release:
+    needs: test
+    if: github.ref == 'refs/heads/master'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Setup JDK
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: maven
+
+      - name: Read the version
+        id: version
+        run: |
+          version=$(mvn -B -q help:evaluate -Dexpression=project.version -DforceStdout)
+          case "$version" in
+            ''|*SNAPSHOT*) echo "Not a release version: '$version'"; exit 1 ;;
+          esac
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+
+      - name: Build
+        run: mvn -B -ntp -DskipTests -Djacoco.skip=true -Dktlint.skip=true package
+
+      - name: Create the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          if gh release view "$VERSION" >/dev/null 2>&1; then
+            echo "Release $VERSION exists already: bump the version in the pom.xml files"
+            exit 1
+          fi
+          gh release create "$VERSION" --target "$GITHUB_SHA" \
+            --title "Labs64 NetLicensing Kotlin Client v$VERSION" --generate-notes \
+            "NetLicensingClient/target/netlicensing-client-kotlin-$VERSION.jar" \
+            "NetLicensingClient/target/netlicensing-client-kotlin-$VERSION-sources.jar" \
+            "NetLicensingClient-demo/target/netlicensing-client-demo.jar"

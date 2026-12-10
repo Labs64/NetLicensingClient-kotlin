@@ -6,40 +6,58 @@ import com.labs64.netlicensing.domain.vo.Context
 import com.labs64.netlicensing.domain.vo.Page
 import com.labs64.netlicensing.exception.NetLicensingException
 import com.labs64.netlicensing.util.CheckUtils
-import org.apache.commons.lang3.StringUtils
-import java.util.HashMap
 
+/**
+ * Tokens: API keys (`APIKEY`), shop links (`SHOP`), customer portal links (`ACTION`) and others. Tokens cannot be
+ * updated; delete and create them instead.
+ */
 object TokenService {
-
+    /** Returns the token with the given number. */
     @Throws(NetLicensingException::class)
-    operator fun get(context: Context, number: String): Token? {
+    @JvmStatic
+    fun get(
+        context: Context,
+        number: String,
+    ): Token {
         CheckUtils.paramNotEmpty(number, "number")
-        val params = HashMap<String, Any?>()
-        return NetLicensingService.getInstance()
-            ?.get(context, Constants.Token.ENDPOINT_PATH + "/" + number, params, Token::class.java)
+        return NetLicensingService.get(
+            context,
+            Requests.path(Constants.Token.ENDPOINT_PATH, number),
+            HashMap(),
+            Token::class.java,
+        )
     }
 
+    /** Returns one page of tokens; [filter] is optional, for example `tokenType=APIKEY`. */
     @Throws(NetLicensingException::class)
-    fun list(context: Context, filter: String): Page<Token>? {
-        val params = HashMap<String, Any?>()
-        if (StringUtils.isNotBlank(filter)) {
-            params[Constants.FILTER] = filter
-        }
-        return NetLicensingService.getInstance()?.list(context, Constants.Token.ENDPOINT_PATH, params, Token::class.java)
-    }
+    @JvmStatic
+    fun list(
+        context: Context,
+        filter: String?,
+    ): Page<Token> = NetLicensingService.list(context, Constants.Token.ENDPOINT_PATH, Requests.filter(filter), Token::class.java)
 
+    /**
+     * Creates a token. Set the token type and its properties, for example `licenseeNumber` for a `SHOP` token, or
+     * `apiKeyRole` and `privateKey` for an `APIKEY` token; see the `Constants.Token.TOKEN_PROP_*` names.
+     */
     @Throws(NetLicensingException::class)
-    fun create(context: Context, token: Token): Token? {
+    @JvmStatic
+    fun create(
+        context: Context,
+        token: Token,
+    ): Token {
         CheckUtils.paramNotNull(token, "token")
-
-        return NetLicensingService.getInstance()
-            ?.post(context, Constants.Token.ENDPOINT_PATH, token.asRequestForm(), Token::class.java)
+        return Requests.postItem(context, Constants.Token.ENDPOINT_PATH, token.asRequestForm(), Token::class.java)
     }
 
+    /** Deletes the token. */
     @Throws(NetLicensingException::class)
-    fun delete(context: Context, number: String) {
+    @JvmStatic
+    fun delete(
+        context: Context,
+        number: String,
+    ) {
         CheckUtils.paramNotEmpty(number, "number")
-
-        NetLicensingService.getInstance()?.delete(context, Constants.Token.ENDPOINT_PATH + "/" + number, null)
+        NetLicensingService.delete(context, Requests.path(Constants.Token.ENDPOINT_PATH, number), null)
     }
 }

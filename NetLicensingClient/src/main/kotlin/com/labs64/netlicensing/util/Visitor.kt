@@ -3,7 +3,6 @@ package com.labs64.netlicensing.util
 import java.lang.reflect.Method
 
 open class Visitor {
-
     @Throws(Exception::class)
     fun visit(any: Any) {
         val method = getMethod(any.javaClass)

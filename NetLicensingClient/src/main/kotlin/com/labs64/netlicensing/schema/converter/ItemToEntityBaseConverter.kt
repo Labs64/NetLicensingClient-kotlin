@@ -9,7 +9,6 @@ import com.labs64.netlicensing.schema.context.Item
 import com.labs64.netlicensing.schema.context.Property
 
 abstract class ItemToEntityBaseConverter<T : BaseEntity> : Converter<Item, T> {
-
     protected abstract fun newTarget(): T
 
     @Throws(ConversionException::class)
@@ -23,17 +22,26 @@ abstract class ItemToEntityBaseConverter<T : BaseEntity> : Converter<Item, T> {
                 throw ConversionException(String.format("Wrong item type '%s', expected '%s'", sourceType, entityClass))
             }
 
-            target.active = java.lang.Boolean.parseBoolean(
-                SchemaFunction.propertyByName(source.property, Constants.ACTIVE, java.lang.Boolean.FALSE.toString())
-                    .value
-            )
+            target.active =
+                java.lang.Boolean.parseBoolean(
+                    SchemaFunction
+                        .propertyByName(
+                            source.property,
+                            Constants.ACTIVE,
+                            java.lang.Boolean.FALSE
+                                .toString(),
+                        ).value,
+                )
             target.number = SchemaFunction.propertyByName(source.property, Constants.NUMBER).value
         }
 
         return target
     }
 
-    fun convertPrice(source: List<Property>, priceProperty: String): Money {
+    fun convertPrice(
+        source: List<Property>,
+        priceProperty: String,
+    ): Money {
         val rawPrice = SchemaFunction.propertyByName(source, priceProperty).getValue()
         val rawCurrency = SchemaFunction.propertyByName(source, Constants.CURRENCY).getValue()
         return Money.convertPrice(rawPrice, rawCurrency)

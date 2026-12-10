@@ -1,7 +1,14 @@
 package com.labs64.netlicensing.exception
 
-abstract class NetLicensingException(message: String) : Exception(message) {
+/**
+ * Base class of every exception the client throws. Catch this type to handle all NetLicensing errors in one place.
+ */
+abstract class NetLicensingException : Exception {
+    constructor(message: String) : super(message)
 
+    constructor(message: String, cause: Throwable?) : super(message, cause)
+
+    /** The innermost cause, or null when there is none. */
     val rootCause: Throwable?
         get() {
             var rootCause: Throwable? = null
@@ -13,36 +20,25 @@ abstract class NetLicensingException(message: String) : Exception(message) {
             return rootCause
         }
 
+    /** The innermost cause, or this exception when there is no cause. */
     val mostSpecificCause: Throwable
-        get() {
-            val rootCause = rootCause
-            return rootCause ?: this
-        }
+        get() = rootCause ?: this
 
-    operator fun contains(exType: Class<Throwable>?): Boolean {
+    /** Returns true when this exception or one of its causes is an instance of [exType]. */
+    operator fun contains(exType: Class<out Throwable>?): Boolean {
         if (exType == null) {
             return false
         }
-        if (exType.isInstance(this)) {
-            return true
-        }
-        var cause: Throwable? = cause
-        if (cause === this) {
-            return false
-        }
-        if (cause is NetLicensingException) {
-            return cause.contains(exType)
-        } else {
-            while (cause != null) {
-                if (exType.isInstance(cause)) {
-                    return true
-                }
-                if (cause.cause === cause) {
-                    break
-                }
-                cause = cause.cause
+        var current: Throwable? = this
+        while (current != null) {
+            if (exType.isInstance(current)) {
+                return true
             }
-            return false
+            if (current.cause === current) {
+                break
+            }
+            current = current.cause
         }
+        return false
     }
 }

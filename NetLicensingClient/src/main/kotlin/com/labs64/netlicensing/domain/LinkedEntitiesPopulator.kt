@@ -9,8 +9,9 @@ import com.labs64.netlicensing.util.Visitable
 import com.labs64.netlicensing.util.Visitor
 import java.util.ArrayList
 
-class LinkedEntitiesPopulator(private val linkedEntities: MutableList<Any>) : Visitor() {
-
+class LinkedEntitiesPopulator(
+    private val linkedEntities: MutableList<Any>,
+) : Visitor() {
     @Throws(Exception::class)
     fun visit(product: Product) {
         val linkedProductModules = ArrayList<ProductModule>()

@@ -4,12 +4,13 @@ import com.labs64.netlicensing.domain.Constants
 import com.labs64.netlicensing.domain.vo.Composition
 import com.labs64.netlicensing.domain.vo.ValidationResult
 import com.labs64.netlicensing.exception.ConversionException
+import com.labs64.netlicensing.schema.context.Item
 import com.labs64.netlicensing.schema.context.List
 import com.labs64.netlicensing.schema.context.Netlicensing
-import com.labs64.netlicensing.util.DateUtils
+import java.util.GregorianCalendar
+import java.util.TimeZone
 
 class ItemsToValidationResultConverter : Converter<Netlicensing, ValidationResult> {
-
     @Throws(ConversionException::class)
     override fun convert(source: Netlicensing?): ValidationResult {
         val target = ValidationResult()
@@ -17,66 +18,50 @@ class ItemsToValidationResultConverter : Converter<Netlicensing, ValidationResul
             return target
         }
 
-        if (source.ttl != null) {
-            target.ttl = DateUtils.parseDate(source.ttl.toXMLFormat())
+        source.ttl?.let { ttl ->
+            target.ttl = (ttl.toGregorianCalendar() as GregorianCalendar).apply { timeZone = TimeZone.getTimeZone("UTC") }
         }
 
-        if (source.items == null) {
-            return target
-        }
-
-        for (item in source.items.item) {
+        val items = source.items ?: return target
+        for (item in items.item) {
             if (Constants.ValidationResult.VALIDATION_RESULT_TYPE != item.type) {
                 continue
             }
-
-            val composition = Composition()
-
-            // convert properties
-            var productModuleNumber: String? = null
-            for (property in item.property) {
-                if (Constants.ProductModule.PRODUCT_MODULE_NUMBER == property.name) {
-                    productModuleNumber = property.value
-                } else {
-                    composition.put(property.name, property.value)
-                }
-            }
-
-            // convert lists
-            if (item.list != null) {
-                for (list in item.list) {
-                    composition.put(list.name, convertFromList(list))
-                }
-            }
-
-            if (productModuleNumber == null) {
-                throw ConversionException(
-                    String.format(
-                        "Validation item does not contain property '%s'",
-                        Constants.ProductModule.PRODUCT_MODULE_NUMBER
+            val productModuleNumber =
+                item.property.firstOrNull { it.name == Constants.ProductModule.PRODUCT_MODULE_NUMBER }?.value
+                    ?: throw ConversionException(
+                        "Validation item does not contain property '${Constants.ProductModule.PRODUCT_MODULE_NUMBER}'",
                     )
-                )
-            }
-
+            val composition = toComposition(item)
             target.setProductModuleValidation(productModuleNumber, composition)
         }
         return target
     }
 
-    private fun convertFromList(list: List): Composition {
-        val composition = Composition()
-        // convert properties
-        if (list.property != null) {
+    companion object {
+        /** Converts the properties and nested lists of an item, except its product module number. */
+        internal fun toComposition(item: Item): Composition {
+            val composition = Composition()
+            for (property in item.property) {
+                if (property.name != Constants.ProductModule.PRODUCT_MODULE_NUMBER) {
+                    composition.put(property.name, property.value)
+                }
+            }
+            for (list in item.list) {
+                composition.put(list.name, convertList(list))
+            }
+            return composition
+        }
+
+        private fun convertList(list: List): Composition {
+            val composition = Composition()
             for (property in list.property) {
                 composition.put(property.name, property.value)
             }
-        }
-        // convert lists
-        if (list.list != null) {
             for (sublist in list.list) {
-                composition.put(list.name, convertFromList(sublist))
+                composition.put(sublist.name, convertList(sublist))
             }
+            return composition
         }
-        return composition
     }
 }

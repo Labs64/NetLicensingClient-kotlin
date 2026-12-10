@@ -1,0 +1,68 @@
+name: Kotlin Client - CI
+
+on:
+  push:
+    branches:
+      - master
+  pull_request:
+  workflow_dispatch:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build and test (JDK ${{ matrix.java }})
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        java: ['17', '21', '25']
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Setup JDK ${{ matrix.java }}
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: ${{ matrix.java }}
+          cache: maven
+
+      # ktlint, tests and the 90% line coverage gate run in "verify"
+      - name: Build
+        run: mvn -B -ntp verify
+
+      - name: Keep the jars
+        if: matrix.java == '17'
+        uses: actions/upload-artifact@v7
+        with:
+          name: jars
+          path: |
+            NetLicensingClient/target/netlicensing-client-kotlin-*.jar
+            NetLicensingClient-demo/target/netlicensing-client-demo.jar
+          if-no-files-found: error
+
+  demo:
+    name: Demo against the live demo account
+    needs: build
+    runs-on: ubuntu-24.04
+    # the demo account is shared: one demo run at a time
+    concurrency: netlicensing-kotlin-demo
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Setup JDK
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+
+      - name: Build
+        run: mvn -B -ntp -DskipTests -Djacoco.skip=true -Dktlint.skip=true install
+
+      - name: Run the demo
+        run: java -jar NetLicensingClient-demo/target/netlicensing-client-demo.jar

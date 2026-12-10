@@ -9,7 +9,6 @@ import com.labs64.netlicensing.schema.SchemaFunction
 import com.labs64.netlicensing.schema.context.Item
 
 class ItemToLicenseeConverter : ItemToEntityBaseConverter<Licensee>() {
-
     @Throws(ConversionException::class)
     override fun convert(source: Item?): Licensee {
         val target = super.convert(source)
@@ -23,13 +22,11 @@ class ItemToLicenseeConverter : ItemToEntityBaseConverter<Licensee>() {
 
             target.product = ProductImpl()
             target.product!!.number =
-                    SchemaFunction.propertyByName(source.property, Constants.Product.PRODUCT_NUMBER).value
+                SchemaFunction.propertyByName(source.property, Constants.Product.PRODUCT_NUMBER).value
         }
 
         return target
     }
 
-    public override fun newTarget(): Licensee {
-        return LicenseeImpl()
-    }
+    public override fun newTarget(): Licensee = LicenseeImpl()
 }

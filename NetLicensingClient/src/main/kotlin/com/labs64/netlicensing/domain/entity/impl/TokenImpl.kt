@@ -3,11 +3,13 @@ package com.labs64.netlicensing.domain.entity.impl
 import com.labs64.netlicensing.domain.Constants
 import com.labs64.netlicensing.domain.entity.Token
 import com.labs64.netlicensing.domain.vo.TokenType
+import com.labs64.netlicensing.util.DateUtils
+import jakarta.ws.rs.core.MultivaluedMap
 import java.util.Date
-import javax.ws.rs.core.MultivaluedMap
 
-class TokenImpl : BaseEntityImpl(), Token {
-
+class TokenImpl :
+    BaseEntityImpl(),
+    Token {
     override var vendorNumber: String? = null
 
     override var expirationTime: Date? = null
@@ -32,9 +34,9 @@ class TokenImpl : BaseEntityImpl(), Token {
 
     override fun asPropertiesMap(): MultivaluedMap<String, Any> {
         val map = super.asPropertiesMap()
-        map.add(Constants.Token.EXPIRATION_TIME, expirationTime)
+        map.add(Constants.Token.EXPIRATION_TIME, expirationTime?.let { DateUtils.printDate(it) })
         map.add(Constants.Token.TOKEN_TYPE, tokenType)
-        map.add(Constants.Token.TOKEN_PROP_VENDORNUMBER, vendorNumber)
+        // vendorNumber is read-only: NetLicensing takes it from the credentials.
         return map
     }
 

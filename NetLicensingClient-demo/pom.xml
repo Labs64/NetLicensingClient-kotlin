@@ -1,58 +1,55 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
 
     <modelVersion>4.0.0</modelVersion>
 
     <parent>
         <groupId>com.labs64.netlicensing</groupId>
-        <artifactId>netlicensing-client-parent</artifactId>
-        <version>2.5.0</version>
+        <artifactId>netlicensing-client-kotlin-parent</artifactId>
+        <version>2.6.0</version>
     </parent>
 
-    <artifactId>netlicensing-client-demo</artifactId>
+    <artifactId>netlicensing-client-kotlin-demo</artifactId>
     <packaging>jar</packaging>
-    <name>Labs64 :: NetLicensing :: Client :: Demo</name>
+    <name>Labs64 :: NetLicensing :: Client (Kotlin) :: Demo</name>
 
     <properties>
-        <jarName>netlicensing-client-demo</jarName>
-        <commons-io.version>2.6</commons-io.version>
+        <!-- The demo is an example, not a library: it is neither installed nor deployed. -->
+        <maven.install.skip>true</maven.install.skip>
+        <maven.deploy.skip>true</maven.deploy.skip>
+        <mainClass>com.labs64.netlicensing.demo.NetLicensingClientDemoKt</mainClass>
     </properties>
 
-    <build>
-        <finalName>${project.artifactId}-${project.version}</finalName>
-        <sourceDirectory>src/main/kotlin</sourceDirectory>
-        <testSourceDirectory>src/test/kotlin</testSourceDirectory>
+    <dependencies>
+        <dependency>
+            <groupId>com.labs64.netlicensing</groupId>
+            <artifactId>netlicensing-client-kotlin</artifactId>
+            <version>${project.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>org.jetbrains.kotlin</groupId>
+            <artifactId>kotlin-stdlib</artifactId>
+        </dependency>
+    </dependencies>
 
-        <resources>
-            <resource>
-                <directory>src/main/kotlin</directory>
-            </resource>
-        </resources>
+    <build>
+        <sourceDirectory>src/main/kotlin</sourceDirectory>
+
         <plugins>
             <plugin>
                 <groupId>org.jetbrains.kotlin</groupId>
                 <artifactId>kotlin-maven-plugin</artifactId>
-                <version>${kotlin.version}</version>
-                <executions>
-                    <execution>
-                        <id>compile</id>
-                        <phase>compile</phase>
-                        <goals>
-                            <goal>compile</goal>
-                        </goals>
-                    </execution>
-                    <execution>
-                        <id>test-compile</id>
-                        <phase>test-compile</phase>
-                        <goals>
-                            <goal>test-compile</goal>
-                        </goals>
-                    </execution>
-                </executions>
+            </plugin>
+            <!-- mvn -pl NetLicensingClient-demo exec:java -->
+            <plugin>
+                <groupId>org.codehaus.mojo</groupId>
+                <artifactId>exec-maven-plugin</artifactId>
                 <configuration>
-                    <jvmTarget>1.8</jvmTarget>
+                    <mainClass>${mainClass}</mainClass>
                 </configuration>
             </plugin>
+            <!-- Runnable jar with all dependencies: java -jar target/netlicensing-client-demo.jar -->
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-shade-plugin</artifactId>
@@ -65,42 +62,29 @@
                     </execution>
                 </executions>
                 <configuration>
+                    <finalName>netlicensing-client-demo</finalName>
+                    <createDependencyReducedPom>false</createDependencyReducedPom>
                     <filters>
                         <filter>
                             <artifact>*:*</artifact>
                             <excludes>
                                 <exclude>module-info.class</exclude>
+                                <exclude>META-INF/versions/*/module-info.class</exclude>
                                 <exclude>META-INF/*.SF</exclude>
                                 <exclude>META-INF/*.DSA</exclude>
                                 <exclude>META-INF/*.RSA</exclude>
+                                <exclude>META-INF/MANIFEST.MF</exclude>
                             </excludes>
                         </filter>
                     </filters>
-                    <finalName>${jarName}</finalName>
-                    <createDependencyReducedPom>false</createDependencyReducedPom>
                     <transformers>
+                        <transformer implementation="org.apache.maven.plugins.shade.resource.ServicesResourceTransformer"/>
                         <transformer implementation="org.apache.maven.plugins.shade.resource.ManifestResourceTransformer">
-                            <mainClass>com.labs64.netlicensing.demo.NetLicensingClientDemo</mainClass>
+                            <mainClass>${mainClass}</mainClass>
                         </transformer>
                     </transformers>
                 </configuration>
             </plugin>
         </plugins>
     </build>
-
-    <dependencies>
-        <dependency>
-            <groupId>com.labs64.netlicensing</groupId>
-            <artifactId>netlicensing-client</artifactId>
-            <version>${project.version}</version>
-        </dependency>
-        <dependency>
-            <groupId>commons-io</groupId>
-            <artifactId>commons-io</artifactId>
-        </dependency>
-        <dependency>
-            <groupId>junit</groupId>
-            <artifactId>junit</artifactId>
-        </dependency>
-    </dependencies>
 </project>

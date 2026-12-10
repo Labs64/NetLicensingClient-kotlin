@@ -1,7 +1,6 @@
 package com.labs64.netlicensing.domain.vo
 
 interface Page<Entity> : Iterable<Entity> {
-
     val pageNumber: Int?
 
     val itemsNumber: Int?

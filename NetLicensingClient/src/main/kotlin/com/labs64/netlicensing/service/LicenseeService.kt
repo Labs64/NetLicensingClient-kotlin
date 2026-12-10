@@ -8,86 +8,121 @@ import com.labs64.netlicensing.domain.vo.Page
 import com.labs64.netlicensing.domain.vo.ValidationParameters
 import com.labs64.netlicensing.domain.vo.ValidationResult
 import com.labs64.netlicensing.exception.NetLicensingException
+import com.labs64.netlicensing.service.Requests.paramIfSet
 import com.labs64.netlicensing.util.CheckUtils
-import org.apache.commons.lang3.StringUtils
-import java.util.HashMap
-import javax.ws.rs.core.Form
+import jakarta.ws.rs.HttpMethod
+import jakarta.ws.rs.core.Form
 
+/** Licensees: your customers, or the devices and accounts that hold licenses. */
 object LicenseeService {
-
+    /** Creates a licensee of the product [productNumber]. */
     @Throws(NetLicensingException::class)
-    fun create(context: Context, productNumber: String, licensee: Licensee): Licensee? {
+    @JvmStatic
+    fun create(
+        context: Context,
+        productNumber: String,
+        licensee: Licensee,
+    ): Licensee {
+        CheckUtils.paramNotEmpty(productNumber, "productNumber")
         CheckUtils.paramNotNull(licensee, "licensee")
-
-        val form = licensee.asRequestForm()
-        if (StringUtils.isNotBlank(productNumber)) {
-            form.param(Constants.Product.PRODUCT_NUMBER, productNumber)
-        }
-        return NetLicensingService.getInstance()
-            ?.post(context, Constants.Licensee.ENDPOINT_PATH, form, Licensee::class.java)
+        val form = licensee.asRequestForm().paramIfSet(Constants.Product.PRODUCT_NUMBER, productNumber)
+        return Requests.postItem(context, Constants.Licensee.ENDPOINT_PATH, form, Licensee::class.java)
     }
 
+    /** Returns the licensee with the given number. */
     @Throws(NetLicensingException::class)
-    operator fun get(context: Context, number: String): Licensee? {
+    @JvmStatic
+    fun get(
+        context: Context,
+        number: String,
+    ): Licensee {
         CheckUtils.paramNotEmpty(number, "number")
-        val params = HashMap<String, Any?>()
-        return NetLicensingService.getInstance()
-            ?.get(context, Constants.Licensee.ENDPOINT_PATH + "/" + number, params, Licensee::class.java)
-    }
-
-    @Throws(NetLicensingException::class)
-    fun list(context: Context, filter: String?): Page<Licensee>? {
-        val params = HashMap<String, Any?>()
-        if (StringUtils.isNotBlank(filter)) {
-            params[Constants.FILTER] = filter
-        }
-        return NetLicensingService.getInstance()
-            ?.list(context, Constants.Licensee.ENDPOINT_PATH, params, Licensee::class.java)
-    }
-
-    @Throws(NetLicensingException::class)
-    fun update(context: Context, number: String, licensee: Licensee): Licensee? {
-        CheckUtils.paramNotEmpty(number, "number")
-        CheckUtils.paramNotNull(licensee, "licensee")
-
-        return NetLicensingService.getInstance()?.post(
-            context, Constants.Licensee.ENDPOINT_PATH + "/" + number, licensee.asRequestForm(),
-            Licensee::class.java
+        return NetLicensingService.get(
+            context,
+            Requests.path(Constants.Licensee.ENDPOINT_PATH, number),
+            HashMap(),
+            Licensee::class.java,
         )
     }
 
+    /** Returns one page of licensees; [filter] is optional, for example `page=0;items=50`. */
     @Throws(NetLicensingException::class)
-    fun delete(context: Context, number: String, forceCascade: Boolean) {
+    @JvmStatic
+    fun list(
+        context: Context,
+        filter: String?,
+    ): Page<Licensee> =
+        NetLicensingService.list(
+            context,
+            Constants.Licensee.ENDPOINT_PATH,
+            Requests.filter(filter),
+            Licensee::class.java,
+        )
+
+    /** Updates the licensee with the given number. */
+    @Throws(NetLicensingException::class)
+    @JvmStatic
+    fun update(
+        context: Context,
+        number: String,
+        licensee: Licensee,
+    ): Licensee {
         CheckUtils.paramNotEmpty(number, "number")
-        val params = HashMap<String, Any?>()
-        params[Constants.CASCADE] = forceCascade
-        NetLicensingService.getInstance()?.delete(context, Constants.Licensee.ENDPOINT_PATH + "/" + number, params)
+        CheckUtils.paramNotNull(licensee, "licensee")
+        return Requests.postItem(
+            context,
+            Requests.path(Constants.Licensee.ENDPOINT_PATH, number),
+            licensee.asRequestForm(),
+            Licensee::class.java,
+        )
     }
 
+    /** Deletes the licensee; [forceCascade] also deletes its licenses. */
     @Throws(NetLicensingException::class)
+    @JvmStatic
+    fun delete(
+        context: Context,
+        number: String,
+        forceCascade: Boolean,
+    ) {
+        CheckUtils.paramNotEmpty(number, "number")
+        NetLicensingService.delete(
+            context,
+            Requests.path(Constants.Licensee.ENDPOINT_PATH, number),
+            Requests.cascade(forceCascade),
+        )
+    }
+
+    /** Validates the licensee; same as [ValidationService.validate]. */
+    @Throws(NetLicensingException::class)
+    @JvmStatic
     fun validate(
         context: Context,
         number: String,
         validationParameters: ValidationParameters?,
-        vararg meta: MetaInfo
-    ): ValidationResult? {
-        CheckUtils.paramNotEmpty(number, "number")
+        vararg meta: MetaInfo,
+    ): ValidationResult = ValidationService.validate(context, number, validationParameters, *meta)
 
-        return ValidationService.validate(context, number, validationParameters, *meta)
-    }
-
+    /**
+     * Moves the licenses of [sourceLicenseeNumber] to the licensee [number]. The source licensee must be marked for
+     * transfer (`markedForTransfer`), and both licensees must be active.
+     */
     @Throws(NetLicensingException::class)
-    fun transfer(context: Context, number: String, sourceLicenseeNumber: String) {
+    @JvmStatic
+    fun transfer(
+        context: Context,
+        number: String,
+        sourceLicenseeNumber: String,
+    ) {
         CheckUtils.paramNotEmpty(number, "number")
         CheckUtils.paramNotEmpty(sourceLicenseeNumber, Constants.Licensee.SOURCE_LICENSEE_NUMBER)
-
-        val form = Form()
-        form.param(Constants.Licensee.SOURCE_LICENSEE_NUMBER, sourceLicenseeNumber)
-
-        NetLicensingService.getInstance()?.post(
+        val form = Form().param(Constants.Licensee.SOURCE_LICENSEE_NUMBER, sourceLicenseeNumber)
+        NetLicensingService.request(
             context,
-            Constants.Licensee.ENDPOINT_PATH + "/" + number + "/" + Constants.Licensee.ENDPOINT_PATH_TRANSFER, form,
-            Licensee::class.java
+            HttpMethod.POST,
+            Requests.path(Constants.Licensee.ENDPOINT_PATH, number) + "/" + Constants.Licensee.ENDPOINT_PATH_TRANSFER,
+            form,
+            null,
         )
     }
 }

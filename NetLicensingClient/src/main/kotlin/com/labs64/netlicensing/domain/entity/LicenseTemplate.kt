@@ -5,7 +5,6 @@ import com.labs64.netlicensing.domain.vo.LicenseType
 import java.math.BigDecimal
 
 interface LicenseTemplate : BaseEntity {
-
     var name: String?
 
     var licenseType: LicenseType?

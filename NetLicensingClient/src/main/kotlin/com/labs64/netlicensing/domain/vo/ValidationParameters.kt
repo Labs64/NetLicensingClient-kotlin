@@ -1,16 +1,14 @@
 package com.labs64.netlicensing.domain.vo
 
 import com.labs64.netlicensing.domain.Constants
-import java.util.concurrent.ConcurrentHashMap
 
 class ValidationParameters {
-
     var productNumber: String? = null
 
     var licenseeProperties: MutableMap<String, String>? = null
         get() {
             if (field == null) {
-                this.licenseeProperties = ConcurrentHashMap()
+                this.licenseeProperties = LinkedHashMap()
             }
             return field
         }
@@ -39,31 +37,39 @@ class ValidationParameters {
             }
         }
 
+    /** If true, NetLicensing runs the validation without saving any change (dry run). */
     var dryRun: Boolean = false
+
+    /** If true, the response is prepared for offline validation; see `ValidationService.retrieveValidationFileXml`. */
+    var forOfflineUse: Boolean = false
 
     var parameters: MutableMap<String, MutableMap<String, String>>? = null
         get() {
             if (field == null) {
-                this.parameters = ConcurrentHashMap()
+                this.parameters = LinkedHashMap()
             }
             return field
         }
 
     fun getProductModuleValidationParameters(productModuleNumber: String): MutableMap<String, String>? {
         if (!parameters?.containsKey(productModuleNumber)!!) {
-            parameters?.set(productModuleNumber, ConcurrentHashMap())
+            parameters?.set(productModuleNumber, LinkedHashMap())
         }
         return parameters?.get(productModuleNumber)
     }
 
     fun setProductModuleValidationParameters(
         productModuleNumber: String,
-        productModuleParameters: MutableMap<String, String>
+        productModuleParameters: MutableMap<String, String>,
     ) {
         parameters?.set(productModuleNumber, productModuleParameters)
     }
 
-    fun put(productModuleNumber: String, key: String, value: String) {
+    fun put(
+        productModuleNumber: String,
+        key: String,
+        value: String,
+    ) {
         getProductModuleValidationParameters(productModuleNumber)?.set(key, value)
     }
 }
