@@ -52,7 +52,7 @@ jobs:
             exit 1
           fi
           gh release create "$VERSION" --target "$GITHUB_SHA" \
-            --title "Labs64 NetLicensing Kotlin Client v$VERSION" --generate-notes \
+            --title "$VERSION" --generate-notes \
             "NetLicensingClient/target/netlicensing-client-kotlin-$VERSION.jar" \
             "NetLicensingClient/target/netlicensing-client-kotlin-$VERSION-sources.jar" \
             "NetLicensingClient-demo/target/netlicensing-client-demo.jar"
