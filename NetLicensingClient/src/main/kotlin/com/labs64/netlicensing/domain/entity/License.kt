@@ -4,7 +4,6 @@ import com.labs64.netlicensing.domain.vo.Currency
 import java.math.BigDecimal
 
 interface License : BaseEntity {
-
     var name: String?
 
     var price: BigDecimal?

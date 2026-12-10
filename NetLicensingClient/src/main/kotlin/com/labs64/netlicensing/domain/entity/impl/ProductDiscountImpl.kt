@@ -6,10 +6,10 @@ import com.labs64.netlicensing.domain.vo.Currency
 import com.labs64.netlicensing.domain.vo.Money
 import java.io.Serializable
 import java.math.BigDecimal
-import javax.xml.bind.DatatypeConverter
 
-class ProductDiscountImpl : ProductDiscount, Serializable {
-
+class ProductDiscountImpl :
+    ProductDiscount,
+    Serializable {
     override var product: Product? = null
 
     override var totalPrice: BigDecimal? = null
@@ -43,20 +43,23 @@ class ProductDiscountImpl : ProductDiscount, Serializable {
             }
             return if (amountPercent != null) {
                 amountPercent.toString() + "%"
-            } else "Error"
-        }
-        set(amount) = if (amount.endsWith("%")) {
-            try {
-                amountPercent = DatatypeConverter.parseDecimal(amount.substring(0, amount.length - 1))
-            } catch (e: NumberFormatException) {
-                throw IllegalArgumentException(
-                    "Format for discount amount in percent is not correct, expected numeric format"
-                )
+            } else {
+                "Error"
             }
-        } else {
-            val amountFix = Money.convertPrice(amount, Currency.EUR.name)
-            this.amountFix = amountFix.amount!!
         }
+        set(amount) =
+            if (amount.endsWith("%")) {
+                try {
+                    amountPercent = java.math.BigDecimal(amount.substring(0, amount.length - 1))
+                } catch (e: NumberFormatException) {
+                    throw IllegalArgumentException(
+                        "Format for discount amount in percent is not correct, expected numeric format",
+                    )
+                }
+            } else {
+                val amountFix = Money.convertPrice(amount, Currency.EUR.name)
+                this.amountFix = amountFix.amount!!
+            }
 
     override fun toString(): String {
         val builder = StringBuilder()

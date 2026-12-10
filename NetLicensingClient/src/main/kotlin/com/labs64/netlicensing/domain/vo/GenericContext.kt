@@ -2,44 +2,43 @@ package com.labs64.netlicensing.domain.vo
 
 import java.util.concurrent.ConcurrentHashMap
 
-open class GenericContext<T : Any>(val valueClass: Class<T>) {
-
+open class GenericContext<T : Any>(
+    val valueClass: Class<T>,
+) {
     private var contextMap: MutableMap<String, Any> = ConcurrentHashMap()
 
-    protected fun getContextMap(): MutableMap<String, Any> {
-        return contextMap
-    }
+    protected fun getContextMap(): MutableMap<String, Any> = contextMap
 
-    fun containsKey(key: String): Boolean {
-        return getContextMap().containsKey(key)
-    }
+    fun containsKey(key: String): Boolean = getContextMap().containsKey(key)
 
-    fun containsKey(key: Class<*>): Boolean {
-        return getContextMap().containsKey(key.name)
-    }
+    fun containsKey(key: Class<*>): Boolean = getContextMap().containsKey(key.name)
 
-    fun setValue(key: String, value: T?): GenericContext<T> {
+    fun setValue(
+        key: String,
+        value: T?,
+    ): GenericContext<T> {
         value?.let {
             getContextMap().put(key, value)
         }
         return this
     }
 
-    fun setValue(key: Class<*>, value: T?): GenericContext<T> {
-        return if (value == null) {
+    fun setValue(
+        key: Class<*>,
+        value: T?,
+    ): GenericContext<T> =
+        if (value == null) {
             this
         } else {
             setValue(key.name, value)
         }
-    }
 
-    fun setValue(value: T?): GenericContext<T> {
-        return if (value == null) {
+    fun setValue(value: T?): GenericContext<T> =
+        if (value == null) {
             this
         } else {
             setValue(value.javaClass, value)
         }
-    }
 
     fun getValue(key: String): T? {
         val value = getContextMap()[key]
@@ -50,38 +49,36 @@ open class GenericContext<T : Any>(val valueClass: Class<T>) {
         }
     }
 
-    fun getValue(key: Class<*>): T? {
-        return getValue(key.name)
-    }
+    fun getValue(key: Class<*>): T? = getValue(key.name)
 
-    fun setObject(key: String, value: Any?): GenericContext<T> {
+    fun setObject(
+        key: String,
+        value: Any?,
+    ): GenericContext<T> {
         value?.let {
             getContextMap()[key] = value
         }
         return this
     }
 
-    fun setObject(key: Class<*>, value: Any?): GenericContext<T> {
-        return if (value == null) {
+    fun setObject(
+        key: Class<*>,
+        value: Any?,
+    ): GenericContext<T> =
+        if (value == null) {
             this
         } else {
             setObject(key.name, value)
         }
-    }
 
-    fun setObject(value: Any?): GenericContext<T> {
-        return if (value == null) {
+    fun setObject(value: Any?): GenericContext<T> =
+        if (value == null) {
             this
         } else {
             setObject(value.javaClass, value)
         }
-    }
 
-    fun getObject(key: String): Any? {
-        return getContextMap()[key]
-    }
+    fun getObject(key: String): Any? = getContextMap()[key]
 
-    fun getObject(key: Class<*>): Any? {
-        return getObject(key.name)
-    }
+    fun getObject(key: Class<*>): Any? = getObject(key.name)
 }

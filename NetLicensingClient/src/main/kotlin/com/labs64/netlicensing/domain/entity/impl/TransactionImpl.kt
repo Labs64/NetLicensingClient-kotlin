@@ -6,13 +6,14 @@ import com.labs64.netlicensing.domain.entity.Transaction
 import com.labs64.netlicensing.domain.vo.Currency
 import com.labs64.netlicensing.domain.vo.TransactionSource
 import com.labs64.netlicensing.domain.vo.TransactionStatus
+import jakarta.ws.rs.core.MultivaluedMap
 import java.math.BigDecimal
 import java.util.ArrayList
 import java.util.Date
-import javax.ws.rs.core.MultivaluedMap
 
-class TransactionImpl : BaseEntityImpl(), Transaction {
-
+class TransactionImpl :
+    BaseEntityImpl(),
+    Transaction {
     override var status: TransactionStatus? = null
 
     override var source: TransactionSource? = null

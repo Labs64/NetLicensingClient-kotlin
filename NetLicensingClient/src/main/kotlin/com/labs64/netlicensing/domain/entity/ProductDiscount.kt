@@ -3,7 +3,6 @@ package com.labs64.netlicensing.domain.entity
 import java.math.BigDecimal
 
 interface ProductDiscount : Comparable<ProductDiscount> {
-
     var product: Product?
 
     var totalPrice: BigDecimal?

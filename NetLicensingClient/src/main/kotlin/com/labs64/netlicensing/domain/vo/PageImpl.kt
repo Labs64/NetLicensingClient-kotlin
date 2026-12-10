@@ -8,9 +8,9 @@ class PageImpl<Entity : Any>(
     override val itemsNumber: Int?,
     override val totalPages: Int?,
     override val totalItems: Long?,
-    private val hasNext: Boolean?
-) : Page<Entity>, Serializable {
-
+    private val hasNext: Boolean?,
+) : Page<Entity>,
+    Serializable {
     override val content = ArrayList<Entity>()
 
     init {
@@ -19,17 +19,11 @@ class PageImpl<Entity : Any>(
         this.content.addAll(content!!)
     }
 
-    override fun hasNext(): Boolean? {
-        return hasNext
-    }
+    override fun hasNext(): Boolean? = hasNext
 
-    override fun iterator(): Iterator<Entity> {
-        return content.iterator()
-    }
+    override fun iterator(): Iterator<Entity> = content.iterator()
 
-    override fun hasContent(): Boolean {
-        return !content.isEmpty()
-    }
+    override fun hasContent(): Boolean = !content.isEmpty()
 
     override fun toString(): String {
         var contentType = "UNKNOWN"
@@ -48,7 +42,7 @@ class PageImpl<Entity : Any>(
             itemsNumber: String?,
             totalPages: String?,
             totalItems: String?,
-            hasNext: String?
+            hasNext: String?,
         ): PageImpl<E> {
             try {
                 return PageImpl(
@@ -57,7 +51,7 @@ class PageImpl<Entity : Any>(
                     Integer.valueOf(itemsNumber),
                     Integer.valueOf(totalPages),
                     java.lang.Long.valueOf(totalItems),
-                    java.lang.Boolean.valueOf(hasNext)
+                    java.lang.Boolean.valueOf(hasNext),
                 )
             } catch (e: Exception) {
                 return PageImpl(content, 0, 0, 0, 0, false)

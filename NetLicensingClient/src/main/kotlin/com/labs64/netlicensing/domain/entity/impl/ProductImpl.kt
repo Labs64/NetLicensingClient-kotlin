@@ -5,10 +5,11 @@ import com.labs64.netlicensing.domain.entity.Licensee
 import com.labs64.netlicensing.domain.entity.Product
 import com.labs64.netlicensing.domain.entity.ProductDiscount
 import com.labs64.netlicensing.domain.entity.ProductModule
-import javax.ws.rs.core.MultivaluedMap
+import jakarta.ws.rs.core.MultivaluedMap
 
-class ProductImpl : BaseEntityImpl(), Product {
-
+class ProductImpl :
+    BaseEntityImpl(),
+    Product {
     override var name: String? = null
 
     override var version: String? = null
@@ -39,16 +40,15 @@ class ProductImpl : BaseEntityImpl(), Product {
 
     override var productDiscounts: MutableList<ProductDiscount>? = null
         get() {
+            // Set the field directly: the setter marks the discounts as changed, and an empty change clears them.
             if (field == null) {
-                this.productDiscounts = ArrayList()
+                field = ArrayList()
             }
             return field
         }
         set(productDiscounts: MutableList<ProductDiscount>?) {
-            field = productDiscounts
-            for (productDiscount in field!!) {
-                productDiscount.product = this
-            }
+            field = productDiscounts ?: ArrayList()
+            productDiscounts?.forEach { it.product = this }
             productDiscountsTouched = true
         }
 

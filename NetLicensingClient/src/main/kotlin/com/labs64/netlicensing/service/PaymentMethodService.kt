@@ -6,37 +6,54 @@ import com.labs64.netlicensing.domain.vo.Context
 import com.labs64.netlicensing.domain.vo.Page
 import com.labs64.netlicensing.exception.NetLicensingException
 import com.labs64.netlicensing.util.CheckUtils
-import org.apache.commons.lang3.StringUtils
-import java.util.HashMap
 
+/** Payment methods of the NetShop, such as PayPal and Stripe. They cannot be created or deleted. */
 object PaymentMethodService {
-
+    /** Returns the payment method with the given number, for example `PAYPAL`. */
     @Throws(NetLicensingException::class)
-    operator fun get(context: Context, number: String): PaymentMethod? {
+    @JvmStatic
+    fun get(
+        context: Context,
+        number: String,
+    ): PaymentMethod {
         CheckUtils.paramNotEmpty(number, "number")
-        val params = HashMap<String, Any?>()
-        return NetLicensingService.getInstance()
-            ?.get(context, Constants.PaymentMethod.ENDPOINT_PATH + "/" + number, params, PaymentMethod::class.java)
+        return NetLicensingService.get(
+            context,
+            Requests.path(Constants.PaymentMethod.ENDPOINT_PATH, number),
+            HashMap(),
+            PaymentMethod::class.java,
+        )
     }
 
+    /** Returns the payment methods; [filter] is optional. */
     @Throws(NetLicensingException::class)
-    fun list(context: Context, filter: String?): Page<PaymentMethod>? {
-        val params = HashMap<String, Any?>()
-        if (StringUtils.isNotBlank(filter)) {
-            params[Constants.FILTER] = filter
-        }
-        return NetLicensingService.getInstance()
-            ?.list(context, Constants.PaymentMethod.ENDPOINT_PATH, params, PaymentMethod::class.java)
-    }
+    @JvmStatic
+    fun list(
+        context: Context,
+        filter: String?,
+    ): Page<PaymentMethod> =
+        NetLicensingService.list(
+            context,
+            Constants.PaymentMethod.ENDPOINT_PATH,
+            Requests.filter(filter),
+            PaymentMethod::class.java,
+        )
 
+    /** Updates the payment method, for example to activate it. */
     @Throws(NetLicensingException::class)
-    fun update(context: Context, number: String, paymentMethod: PaymentMethod): PaymentMethod? {
+    @JvmStatic
+    fun update(
+        context: Context,
+        number: String,
+        paymentMethod: PaymentMethod,
+    ): PaymentMethod {
         CheckUtils.paramNotEmpty(number, "number")
         CheckUtils.paramNotNull(paymentMethod, "paymentMethod")
-
-        return NetLicensingService.getInstance()?.post(
-            context, Constants.PaymentMethod.ENDPOINT_PATH + "/" + number,
-            paymentMethod.asRequestForm(), PaymentMethod::class.java
+        return Requests.postItem(
+            context,
+            Requests.path(Constants.PaymentMethod.ENDPOINT_PATH, number),
+            paymentMethod.asRequestForm(),
+            PaymentMethod::class.java,
         )
     }
 }

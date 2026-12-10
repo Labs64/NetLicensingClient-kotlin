@@ -1,22 +1,43 @@
 package com.labs64.netlicensing.util
 
+import java.time.Instant
+import java.time.OffsetDateTime
+import java.time.format.DateTimeFormatter
 import java.util.Calendar
+import java.util.Date
+import java.util.GregorianCalendar
 import java.util.TimeZone
-import javax.xml.bind.DatatypeConverter
 
+/** Date-time conversion in the ISO 8601 format of the API, always in UTC. */
 object DateUtils {
-    fun getCurrentDate(): Calendar {
-        return Calendar.getInstance(TimeZone.getTimeZone("UTC"))
-    }
+    private val UTC: TimeZone = TimeZone.getTimeZone("UTC")
 
+    fun getCurrentDate(): Calendar = Calendar.getInstance(UTC)
+
+    /**
+     * Parses an ISO 8601 date-time such as `2026-12-10T10:00:00Z` or `2026-12-10T10:00:00.123+01:00`.
+     *
+     * @throws IllegalArgumentException if the text is not a valid date-time.
+     */
     fun parseDate(dateTime: String): Calendar {
-        val dateTimeCl = DatatypeConverter.parseDateTime(dateTime)
-        dateTimeCl.timeZone = TimeZone.getTimeZone("UTC")
-        return dateTimeCl
+        val instant =
+            try {
+                OffsetDateTime.parse(dateTime.trim(), DateTimeFormatter.ISO_OFFSET_DATE_TIME).toInstant()
+            } catch (e: Exception) {
+                try {
+                    java.time.LocalDateTime
+                        .parse(dateTime.trim())
+                        .toInstant(java.time.ZoneOffset.UTC)
+                } catch (e2: Exception) {
+                    throw IllegalArgumentException("Not an ISO 8601 date-time: $dateTime", e)
+                }
+            }
+        return GregorianCalendar(UTC).apply { timeInMillis = instant.toEpochMilli() }
     }
 
-    fun printDate(date: Calendar): String {
-        date.timeZone = TimeZone.getTimeZone("UTC")
-        return DatatypeConverter.printDateTime(date)
-    }
+    /** Formats [date] as ISO 8601 in UTC, for example `2026-12-10T10:00:00Z`. */
+    fun printDate(date: Calendar): String = DateTimeFormatter.ISO_INSTANT.format(date.toInstant())
+
+    /** Formats [date] as ISO 8601 in UTC, for example `2026-12-10T10:00:00Z`. */
+    fun printDate(date: Date): String = DateTimeFormatter.ISO_INSTANT.format(Instant.ofEpochMilli(date.time))
 }

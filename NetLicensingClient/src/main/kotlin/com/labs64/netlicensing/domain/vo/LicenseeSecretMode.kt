@@ -1,8 +1,9 @@
 package com.labs64.netlicensing.domain.vo
 
 enum class LicenseeSecretMode {
-
-    PREDEFINED, CLIENT;
+    PREDEFINED,
+    CLIENT,
+    ;
 
     fun parseString(value: String): LicenseeSecretMode {
         for (licenseeSecretMode in LicenseeSecretMode.values()) {
@@ -13,7 +14,5 @@ enum class LicenseeSecretMode {
         return LicenseeSecretMode.PREDEFINED
     }
 
-    override fun toString(): String {
-        return name
-    }
+    override fun toString(): String = name
 }

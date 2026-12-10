@@ -1,3 +1,9 @@
 package com.labs64.netlicensing.exception
 
-class WrongResponseFormatException(msg: String) : NetLicensingException(msg)
+/** The response is not the NetLicensing XML that the client expected. */
+class WrongResponseFormatException
+    @JvmOverloads
+    constructor(
+        message: String,
+        cause: Throwable? = null,
+    ) : NetLicensingException(message, cause)

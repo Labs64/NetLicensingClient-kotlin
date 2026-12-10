@@ -8,12 +8,16 @@ import com.labs64.netlicensing.schema.context.Property
 import java.io.UnsupportedEncodingException
 
 object SchemaFunction {
+    fun propertyByName(
+        properties: List<Property>,
+        name: String,
+    ): Property = propertyByName(properties, name, null)
 
-    fun propertyByName(properties: List<Property>, name: String): Property {
-        return propertyByName(properties, name, null)
-    }
-
-    fun propertyByName(properties: List<Property>, name: String, defaultValue: String?): Property {
+    fun propertyByName(
+        properties: List<Property>,
+        name: String,
+        defaultValue: String?,
+    ): Property {
         for (property in properties) {
             if (name.equals(property.name, ignoreCase = true)) {
                 return property
@@ -22,7 +26,10 @@ object SchemaFunction {
         return Property(defaultValue, name)
     }
 
-    fun propertyEncodedValueByName(properties: List<Property>, name: String): String? {
+    fun propertyEncodedValueByName(
+        properties: List<Property>,
+        name: String,
+    ): String? {
         val property = propertyByName(properties, name, null)
         try {
             return java.net.URLEncoder.encode(property.value, "UTF-8")
@@ -31,7 +38,10 @@ object SchemaFunction {
         }
     }
 
-    fun entityPropertyByName(properties: Map<String, String>, name: String): Property {
+    fun entityPropertyByName(
+        properties: Map<String, String>,
+        name: String,
+    ): Property {
         for ((key, value) in properties) {
             if (name.equals(key, ignoreCase = true)) {
                 return Property(value, name)
@@ -43,7 +53,7 @@ object SchemaFunction {
     fun findItemByProperty(
         items: Netlicensing.Items,
         propertyName: String,
-        propertyValue: String?
+        propertyValue: String?,
     ): Item? {
         if (propertyValue != null) {
             for (item in items.item) {
@@ -56,7 +66,10 @@ object SchemaFunction {
         return null
     }
 
-    fun findListByName(item: Item, listName: String): com.labs64.netlicensing.schema.context.List? {
+    fun findListByName(
+        item: Item,
+        listName: String,
+    ): com.labs64.netlicensing.schema.context.List? {
         for (list in item.list) {
             if (listName == list.name) {
                 return list
@@ -69,7 +82,7 @@ object SchemaFunction {
         netlicensing: Netlicensing,
         id: String,
         type: InfoEnum,
-        value: String
+        value: String,
     ) {
         val objectFactory = ObjectFactory()
 
@@ -84,9 +97,7 @@ object SchemaFunction {
         netlicensing.infos.info.add(info)
     }
 
-    fun hasErrorInfos(entity: Netlicensing?): Boolean {
-        return entity != null && entity.infos != null && !entity.infos.info.isEmpty()
-    }
+    fun hasErrorInfos(entity: Netlicensing?): Boolean = entity != null && entity.infos != null && !entity.infos.info.isEmpty()
 
     fun infosToMessage(response: Netlicensing?): String {
         val errorMessages = StringBuilder()
@@ -96,8 +107,7 @@ object SchemaFunction {
                     if (errorMessages.length > 0) {
                         errorMessages.append(", ")
                     }
-                    errorMessages.append(info.id).append(": ").append(info.value.substring(0, 1).toUpperCase())
-                        .append(info.value.substring(1))
+                    errorMessages.append(info.id).append(": ").append(info.value.orEmpty().replaceFirstChar { it.uppercase() })
                 }
             }
         } else {

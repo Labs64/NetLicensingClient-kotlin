@@ -3,13 +3,14 @@ package com.labs64.netlicensing.domain.entity.impl
 import com.labs64.netlicensing.domain.Constants
 import com.labs64.netlicensing.domain.entity.BaseEntity
 import com.labs64.netlicensing.util.Visitable
+import jakarta.ws.rs.core.Form
+import jakarta.ws.rs.core.MultivaluedHashMap
+import jakarta.ws.rs.core.MultivaluedMap
 import java.util.concurrent.ConcurrentHashMap
-import javax.ws.rs.core.Form
-import javax.ws.rs.core.MultivaluedHashMap
-import javax.ws.rs.core.MultivaluedMap
 
-abstract class BaseEntityImpl : Visitable(), BaseEntity {
-
+abstract class BaseEntityImpl :
+    Visitable(),
+    BaseEntity {
     override var number: String? = null
 
     override var active: Boolean? = null
@@ -22,7 +23,10 @@ abstract class BaseEntityImpl : Visitable(), BaseEntity {
             return field
         }
 
-    override fun addProperty(property: String, value: String) {
+    override fun addProperty(
+        property: String,
+        value: String,
+    ) {
         properties?.set(property, value)
     }
 
@@ -30,9 +34,7 @@ abstract class BaseEntityImpl : Visitable(), BaseEntity {
         properties?.remove(property)
     }
 
-    override fun toString(): String {
-        return toString(asPropertiesMap())
-    }
+    override fun toString(): String = toString(asPropertiesMap())
 
     override fun asRequestForm(): Form {
         val form = Form()
@@ -59,25 +61,17 @@ abstract class BaseEntityImpl : Visitable(), BaseEntity {
     }
 
     protected fun toString(propMap: MultivaluedMap<String, Any>): String {
-        val builder = StringBuilder(this.javaClass.simpleName)
-        builder.append(" [")
-        var firstProp = true
-        for (propKey in propMap.keys) {
-            val propValue = propMap[propKey]
-            if (propValue != null && (propValue !is Collection<*> || (propValue as Collection<*>).size > 0)) {
-                builder.append(if (firstProp) "" else ", ")
-                firstProp = false
-
-                builder.append(propKey).append("=")
-                if (propValue is Collection<*>) {
-                    builder.append(propValue.toString())
+        val props =
+            propMap.entries.mapNotNull { (key, values) ->
+                val present = values.orEmpty().filterNotNull()
+                if (present.isEmpty()) {
+                    null
                 } else {
-                    val propValueStr = propValue.toString()
-                    builder.append(if (propValueStr.length > 50) propValueStr.substring(0, 50) else propValue)
+                    val text = present.joinToString(",")
+                    key + "=" + if (text.length > 50) text.substring(0, 50) else text
                 }
             }
-        }
-        return builder.append("]").toString()
+        return props.joinToString(", ", javaClass.simpleName + " [", "]")
     }
 
     companion object {

@@ -5,68 +5,89 @@ import com.labs64.netlicensing.domain.entity.LicenseTemplate
 import com.labs64.netlicensing.domain.vo.Context
 import com.labs64.netlicensing.domain.vo.Page
 import com.labs64.netlicensing.exception.NetLicensingException
+import com.labs64.netlicensing.service.Requests.paramIfSet
 import com.labs64.netlicensing.util.CheckUtils
-import org.apache.commons.lang3.StringUtils
-import java.util.HashMap
 
+/** License templates: what a licensee can get for a product module (type, price, time volume and so on). */
 object LicenseTemplateService {
-
+    /** Creates a license template in the product module [productModuleNumber]. */
     @Throws(NetLicensingException::class)
+    @JvmStatic
     fun create(
         context: Context,
         productModuleNumber: String,
-        licenseTemplate: LicenseTemplate
-    ): LicenseTemplate? {
+        licenseTemplate: LicenseTemplate,
+    ): LicenseTemplate {
+        CheckUtils.paramNotEmpty(productModuleNumber, "productModuleNumber")
         CheckUtils.paramNotNull(licenseTemplate, "licenseTemplate")
-
-        val form = licenseTemplate.asRequestForm()
-        if (StringUtils.isNotBlank(productModuleNumber)) {
-            form.param(Constants.ProductModule.PRODUCT_MODULE_NUMBER, productModuleNumber)
-        }
-        return NetLicensingService.getInstance()
-            ?.post(context, Constants.LicenseTemplate.ENDPOINT_PATH, form, LicenseTemplate::class.java)
+        val form =
+            licenseTemplate
+                .asRequestForm()
+                .paramIfSet(Constants.ProductModule.PRODUCT_MODULE_NUMBER, productModuleNumber)
+        return Requests.postItem(context, Constants.LicenseTemplate.ENDPOINT_PATH, form, LicenseTemplate::class.java)
     }
 
+    /** Returns the license template with the given number. */
     @Throws(NetLicensingException::class)
-    operator fun get(context: Context, number: String): LicenseTemplate? {
-        CheckUtils.paramNotEmpty(number, "number")
-        val params = HashMap<String, Any?>()
-        return NetLicensingService.getInstance()
-            ?.get(context, Constants.LicenseTemplate.ENDPOINT_PATH + "/" + number, params, LicenseTemplate::class.java)
-    }
-
-    @Throws(NetLicensingException::class)
-    fun list(context: Context, filter: String?): Page<LicenseTemplate>? {
-        val params = HashMap<String, Any?>()
-        if (StringUtils.isNotBlank(filter)) {
-            params[Constants.FILTER] = filter
-        }
-        return NetLicensingService.getInstance()
-            ?.list(context, Constants.LicenseTemplate.ENDPOINT_PATH, params, LicenseTemplate::class.java)
-    }
-
-    @Throws(NetLicensingException::class)
-    fun update(
+    @JvmStatic
+    fun get(
         context: Context,
         number: String,
-        licenseTemplate: LicenseTemplate
-    ): LicenseTemplate? {
+    ): LicenseTemplate {
         CheckUtils.paramNotEmpty(number, "number")
-        CheckUtils.paramNotNull(licenseTemplate, "licenseTemplate")
-
-        return NetLicensingService.getInstance()?.post(
-            context, Constants.LicenseTemplate.ENDPOINT_PATH + "/" + number,
-            licenseTemplate.asRequestForm(), LicenseTemplate::class.java
+        return NetLicensingService.get(
+            context,
+            Requests.path(Constants.LicenseTemplate.ENDPOINT_PATH, number),
+            HashMap(),
+            LicenseTemplate::class.java,
         )
     }
 
+    /** Returns one page of license templates; [filter] is optional, for example `page=0;items=50`. */
     @Throws(NetLicensingException::class)
-    fun delete(context: Context, number: String, forceCascade: Boolean) {
-        CheckUtils.paramNotEmpty(number, "number")
+    @JvmStatic
+    fun list(
+        context: Context,
+        filter: String?,
+    ): Page<LicenseTemplate> =
+        NetLicensingService.list(
+            context,
+            Constants.LicenseTemplate.ENDPOINT_PATH,
+            Requests.filter(filter),
+            LicenseTemplate::class.java,
+        )
 
-        val params = HashMap<String, Any?>()
-        params[Constants.CASCADE] = forceCascade
-        NetLicensingService.getInstance()
-            ?.delete(context, Constants.LicenseTemplate.ENDPOINT_PATH + "/" + number, params)
+    /** Updates the license template with the given number. */
+    @Throws(NetLicensingException::class)
+    @JvmStatic
+    fun update(
+        context: Context,
+        number: String,
+        licenseTemplate: LicenseTemplate,
+    ): LicenseTemplate {
+        CheckUtils.paramNotEmpty(number, "number")
+        CheckUtils.paramNotNull(licenseTemplate, "licenseTemplate")
+        return Requests.postItem(
+            context,
+            Requests.path(Constants.LicenseTemplate.ENDPOINT_PATH, number),
+            licenseTemplate.asRequestForm(),
+            LicenseTemplate::class.java,
+        )
+    }
+
+    /** Deletes the license template; [forceCascade] also deletes the licenses created from it. */
+    @Throws(NetLicensingException::class)
+    @JvmStatic
+    fun delete(
+        context: Context,
+        number: String,
+        forceCascade: Boolean,
+    ) {
+        CheckUtils.paramNotEmpty(number, "number")
+        NetLicensingService.delete(
+            context,
+            Requests.path(Constants.LicenseTemplate.ENDPOINT_PATH, number),
+            Requests.cascade(forceCascade),
+        )
     }
 }

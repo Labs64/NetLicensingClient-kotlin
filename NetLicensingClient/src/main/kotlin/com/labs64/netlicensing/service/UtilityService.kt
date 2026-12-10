@@ -3,79 +3,65 @@ package com.labs64.netlicensing.service
 import com.labs64.netlicensing.domain.Constants
 import com.labs64.netlicensing.domain.entity.Country
 import com.labs64.netlicensing.domain.vo.Context
-import com.labs64.netlicensing.domain.vo.LicenseTypeProperties
-import com.labs64.netlicensing.domain.vo.LicensingModelProperties
 import com.labs64.netlicensing.domain.vo.Page
 import com.labs64.netlicensing.domain.vo.PageImpl
 import com.labs64.netlicensing.exception.NetLicensingException
-import org.apache.commons.collections4.CollectionUtils
-import org.apache.commons.collections4.Transformer
-import org.apache.commons.lang3.StringUtils
+import com.labs64.netlicensing.exception.WrongResponseFormatException
+import com.labs64.netlicensing.schema.SchemaFunction
+import jakarta.ws.rs.HttpMethod
 
+/** Reference data: license types, licensing models, countries and currencies. */
 object UtilityService {
-
-    @Suppress("UNCHECKED_CAST")
+    /** Returns the license types, such as `FEATURE` and `TIMEVOLUME`. */
     @Throws(NetLicensingException::class)
-    fun listLicenseTypes(context: Context): Page<String> {
-        val params = HashMap<String, Any?>()
+    @JvmStatic
+    fun listLicenseTypes(context: Context): Page<String> = listNames(context, Constants.Utility.ENDPOINT_PATH_LICENSE_TYPES)
 
-        val licenseTypes = NetLicensingService.getInstance()?.list(
-            context,
-            Constants.Utility.ENDPOINT_PATH + "/licenseTypes", params, LicenseTypeProperties::class.java
-        )
-        return PageImpl(
-            CollectionUtils.collect(
-                licenseTypes?.content,
-                object : Transformer<LicenseTypeProperties, String> {
-
-                    override fun transform(licenseType: LicenseTypeProperties): String {
-                        return licenseType.name
-                    }
-                }) as List<String>,
-            licenseTypes?.pageNumber,
-            licenseTypes?.itemsNumber,
-            licenseTypes?.totalPages,
-            licenseTypes?.totalItems,
-            licenseTypes?.hasNext()
-        )
-    }
-
-    @Suppress("UNCHECKED_CAST")
+    /** Returns the licensing models, such as `TryAndBuy` and `Subscription`. */
     @Throws(NetLicensingException::class)
-    fun listLicensingModels(context: Context): Page<String> {
-        val params = HashMap<String, Any?>()
-        val licensingModels = NetLicensingService.getInstance()?.list(
-            context,
-            Constants.Utility.ENDPOINT_PATH + "/licensingModels", params, LicensingModelProperties::class.java
-        )
-        return PageImpl(
-            CollectionUtils.collect(
-                licensingModels?.content,
-                object : Transformer<LicensingModelProperties, String> {
+    @JvmStatic
+    fun listLicensingModels(context: Context): Page<String> = listNames(context, Constants.Utility.ENDPOINT_PATH_LICENSING_MODELS)
 
-                    override fun transform(licenseType: LicensingModelProperties): String {
-                        return licenseType.name
-                    }
-                }) as List<String>,
-            licensingModels?.pageNumber,
-            licensingModels?.itemsNumber,
-            licensingModels?.totalPages,
-            licensingModels?.totalItems,
-            licensingModels?.hasNext()
-        )
-    }
-
+    /** Returns the currencies that prices may use, such as `EUR`. */
     @Throws(NetLicensingException::class)
-    fun listCountries(context: Context, filter: String?): Page<Country>? {
+    @JvmStatic
+    fun listCurrencies(context: Context): Page<String> = listNames(context, Constants.Utility.ENDPOINT_PATH_CURRENCIES)
 
-        val params = HashMap<String, Any?>()
-        if (StringUtils.isNotBlank(filter)) {
-            params[Constants.FILTER] = filter
-        }
-        return NetLicensingService.getInstance()?.list(
+    /** Returns the countries with their VAT rates; [filter] is optional. */
+    @Throws(NetLicensingException::class)
+    @JvmStatic
+    fun listCountries(
+        context: Context,
+        filter: String?,
+    ): Page<Country> =
+        NetLicensingService.list(
             context,
-            Constants.Utility.ENDPOINT_PATH + "/" + Constants.Country.ENDPOINT_PATH, params,
-            Country::class.java
+            Constants.Utility.ENDPOINT_PATH + "/" + Constants.Utility.ENDPOINT_PATH_COUNTRIES,
+            Requests.filter(filter),
+            Country::class.java,
+        )
+
+    private fun listNames(
+        context: Context,
+        endpoint: String,
+    ): Page<String> {
+        val response =
+            NetLicensingService.request(
+                context,
+                HttpMethod.GET,
+                Constants.Utility.ENDPOINT_PATH + "/" + endpoint,
+                null,
+                null,
+            )
+        val items = response?.items ?: throw WrongResponseFormatException("Service response is not a page response")
+        val names = items.item.mapNotNull { SchemaFunction.propertyByName(it.property, Constants.NAME).value }
+        return PageImpl.createInstance(
+            names,
+            items.pagenumber,
+            items.itemsnumber,
+            items.totalpages,
+            items.totalitems,
+            items.hasnext,
         )
     }
 }

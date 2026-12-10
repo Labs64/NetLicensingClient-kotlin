@@ -3,7 +3,6 @@ package com.labs64.netlicensing.domain.entity
 import java.math.BigDecimal
 
 interface Country : BaseEntity {
-
     var code: String?
 
     var name: String?

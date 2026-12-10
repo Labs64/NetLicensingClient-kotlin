@@ -3,57 +3,51 @@ package com.labs64.netlicensing.domain.vo
 import com.labs64.netlicensing.domain.Constants
 import java.io.Serializable
 import java.util.Calendar
-import java.util.HashMap
 import java.util.TimeZone
 
+/**
+ * Result of a licensee validation: one [Composition] per product module, keyed by product module number.
+ *
+ * The keys inside a composition depend on the licensing model; `valid` is always there.
+ */
 class ValidationResult : Serializable {
-
-    var ttl: Calendar? = null
-
-    init {
-        ttl = Calendar.getInstance(TimeZone.getTimeZone("UTC"))
-        ttl!!.add(Calendar.MINUTE, Constants.ValidationResult.DEFAULT_TTL_MINUTES)
-    }
-
-    fun getProductModuleValidation(productModuleNumber: String): Composition? {
-        return validations!![productModuleNumber]
-    }
-
-    private var validations: MutableMap<String, Composition>? = null
-        get() {
-            if (field == null) {
-                this.validations = HashMap<String, Composition>()
-            }
-            return field
+    /**
+     * Time until which the result may be used without validating again. Taken from the response; when the response
+     * has none, one day from the time of the validation.
+     */
+    var ttl: Calendar? =
+        Calendar.getInstance(TimeZone.getTimeZone("UTC")).apply {
+            add(Calendar.MINUTE, Constants.ValidationResult.DEFAULT_TTL_MINUTES)
         }
+
+    private val entries: MutableMap<String, Composition> = LinkedHashMap()
+
+    /** Results by product module number. */
+    val validations: Map<String, Composition>
+        get() = entries
+
+    /** Returns the result of the product module, or null when the response has none. */
+    fun getProductModuleValidation(productModuleNumber: String): Composition? = entries[productModuleNumber]
 
     fun setProductModuleValidation(
         productModuleNumber: String,
-        productModuleValidation: Composition
+        productModuleValidation: Composition,
     ) {
-        validations!![productModuleNumber] = productModuleValidation
+        entries[productModuleNumber] = productModuleValidation
     }
 
-    fun put(productModuleNumber: String, key: String, value: String) {
-        getProductModuleValidation(productModuleNumber)!!.put(key, value)
+    fun put(
+        productModuleNumber: String,
+        key: String,
+        value: String,
+    ) {
+        entries.getOrPut(productModuleNumber) { Composition() }.put(key, value)
     }
 
-    override fun toString(): String {
-        val builder = StringBuilder()
-        builder.append("ValidationResult [")
-        var first = true
-        for (validationEntry in validations!!.entries) {
-            if (first) {
-                first = false
-            } else {
-                builder.append(", ")
-            }
-            builder.append("ProductModule<")
-            builder.append(validationEntry.key)
-            builder.append(">")
-            builder.append(validationEntry.value.toString())
-        }
-        builder.append("]")
-        return builder.toString()
+    override fun toString(): String =
+        entries.entries.joinToString(", ", "ValidationResult [", "]") { "ProductModule<${it.key}>${it.value}" }
+
+    companion object {
+        private const val serialVersionUID = 1L
     }
 }

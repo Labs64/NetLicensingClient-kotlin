@@ -6,10 +6,8 @@ import com.labs64.netlicensing.domain.entity.impl.CountryImpl
 import com.labs64.netlicensing.exception.ConversionException
 import com.labs64.netlicensing.schema.SchemaFunction
 import com.labs64.netlicensing.schema.context.Item
-import javax.xml.bind.DatatypeConverter
 
 class ItemToCountryConverter : ItemToEntityBaseConverter<Country>() {
-
     @Throws(ConversionException::class)
     override fun convert(source: Item?): Country {
         val target = super.convert(source)
@@ -22,19 +20,19 @@ class ItemToCountryConverter : ItemToEntityBaseConverter<Country>() {
                 target.name = SchemaFunction.propertyByName(source.property, Constants.Country.NAME).value
             }
             if (SchemaFunction.propertyByName(source.property, Constants.Country.VAT_PERCENT).value != null) {
-                target.vatPercent = DatatypeConverter.parseDecimal(
-                    SchemaFunction.propertyByName(source.property, Constants.Country.VAT_PERCENT).value
-                )
+                target.vatPercent =
+                    java.math.BigDecimal(
+                        SchemaFunction.propertyByName(source.property, Constants.Country.VAT_PERCENT).value,
+                    )
             }
             if (SchemaFunction.propertyByName(source.property, Constants.Country.IS_EU).value != null) {
-                target.isEu = java.lang.Boolean
-                    .valueOf(SchemaFunction.propertyByName(source.property, Constants.Country.IS_EU).value)
+                target.isEu =
+                    java.lang.Boolean
+                        .valueOf(SchemaFunction.propertyByName(source.property, Constants.Country.IS_EU).value)
             }
         }
         return target
     }
 
-    public override fun newTarget(): Country {
-        return CountryImpl()
-    }
+    public override fun newTarget(): Country = CountryImpl()
 }

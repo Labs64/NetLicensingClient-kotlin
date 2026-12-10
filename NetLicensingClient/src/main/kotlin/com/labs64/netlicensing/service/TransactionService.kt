@@ -6,52 +6,89 @@ import com.labs64.netlicensing.domain.vo.Context
 import com.labs64.netlicensing.domain.vo.Page
 import com.labs64.netlicensing.exception.NetLicensingException
 import com.labs64.netlicensing.util.CheckUtils
-import org.apache.commons.lang3.StringUtils
-import java.util.HashMap
+import jakarta.ws.rs.HttpMethod
 
+/** Transactions: records of sales and of automatic license changes. They cannot be deleted. */
 object TransactionService {
-
+    /** Creates a transaction. Use source `SHOP` for transactions you create. */
     @Throws(NetLicensingException::class)
-    fun create(context: Context, transaction: Transaction): Transaction? {
+    @JvmStatic
+    fun create(
+        context: Context,
+        transaction: Transaction,
+    ): Transaction {
         CheckUtils.paramNotNull(transaction, "transaction")
-
-        return NetLicensingService.getInstance()?.post(
-            context, Constants.Transaction.ENDPOINT_PATH,
+        return Requests.postItem(
+            context,
+            Constants.Transaction.ENDPOINT_PATH,
             transaction.asRequestForm(),
-            Transaction::class.java
+            Transaction::class.java,
         )
     }
 
+    /** Returns the transaction with the given number. */
     @Throws(NetLicensingException::class)
-    operator fun get(context: Context, number: String): Transaction? {
+    @JvmStatic
+    fun get(
+        context: Context,
+        number: String,
+    ): Transaction {
         CheckUtils.paramNotEmpty(number, "number")
-        val params = HashMap<String, Any?>()
-        return NetLicensingService.getInstance()?.get(
-            context, Constants.Transaction.ENDPOINT_PATH + "/" + number, params,
-            Transaction::class.java
+        return NetLicensingService.get(
+            context,
+            Requests.path(Constants.Transaction.ENDPOINT_PATH, number),
+            HashMap(),
+            Transaction::class.java,
         )
     }
 
+    /** Returns one page of transactions; [filter] is optional, for example `page=0;items=50`. */
     @Throws(NetLicensingException::class)
-    fun list(context: Context, filter: String?): Page<Transaction>? {
-        val params = HashMap<String, Any?>()
-        if (StringUtils.isNotBlank(filter)) {
-            params[Constants.FILTER] = filter
-        }
-        return NetLicensingService.getInstance()?.list(
-            context, Constants.Transaction.ENDPOINT_PATH, params,
-            Transaction::class.java
+    @JvmStatic
+    fun list(
+        context: Context,
+        filter: String?,
+    ): Page<Transaction> =
+        NetLicensingService.list(
+            context,
+            Constants.Transaction.ENDPOINT_PATH,
+            Requests.filter(filter),
+            Transaction::class.java,
         )
-    }
 
+    /** Updates the transaction with the given number. */
     @Throws(NetLicensingException::class)
-    fun update(context: Context, number: String, transaction: Transaction): Transaction? {
+    @JvmStatic
+    fun update(
+        context: Context,
+        number: String,
+        transaction: Transaction,
+    ): Transaction {
         CheckUtils.paramNotEmpty(number, "number")
         CheckUtils.paramNotNull(transaction, "transaction")
+        return Requests.postItem(
+            context,
+            Requests.path(Constants.Transaction.ENDPOINT_PATH, number),
+            transaction.asRequestForm(),
+            Transaction::class.java,
+        )
+    }
 
-        return NetLicensingService.getInstance()?.post(
-            context, Constants.Transaction.ENDPOINT_PATH + "/" + number,
-            transaction.asRequestForm(), Transaction::class.java
+    /** Sends the order confirmation e-mail of the transaction to the customer. */
+    @Throws(NetLicensingException::class)
+    @JvmStatic
+    fun sendOrderConfirmation(
+        context: Context,
+        number: String,
+    ) {
+        CheckUtils.paramNotEmpty(number, "number")
+        NetLicensingService.request(
+            context,
+            HttpMethod.GET,
+            Requests.path(Constants.Transaction.ENDPOINT_PATH, number) + "/" +
+                Constants.Transaction.ENDPOINT_PATH_SEND_ORDER_CONFIRMATION,
+            null,
+            null,
         )
     }
 }

@@ -6,8 +6,9 @@ import com.labs64.netlicensing.domain.entity.Licensee
 import com.labs64.netlicensing.domain.entity.Product
 import java.util.ArrayList
 
-class LicenseeImpl : BaseEntityImpl(), Licensee {
-
+class LicenseeImpl :
+    BaseEntityImpl(),
+    Licensee {
     override var product: Product? = null
         set(product) {
             product?.licensees!!.add(this)

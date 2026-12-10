@@ -6,7 +6,6 @@ import com.labs64.netlicensing.exception.ConversionException
 import com.labs64.netlicensing.schema.context.Item
 
 class ItemToPaymentMethodConverter : ItemToEntityBaseConverter<PaymentMethod>() {
-
     @Throws(ConversionException::class)
     override fun convert(source: Item?): PaymentMethod {
         val target = super.convert(source)
@@ -23,7 +22,5 @@ class ItemToPaymentMethodConverter : ItemToEntityBaseConverter<PaymentMethod>() 
         return target
     }
 
-    public override fun newTarget(): PaymentMethod {
-        return PaymentMethodImpl()
-    }
+    public override fun newTarget(): PaymentMethod = PaymentMethodImpl()
 }

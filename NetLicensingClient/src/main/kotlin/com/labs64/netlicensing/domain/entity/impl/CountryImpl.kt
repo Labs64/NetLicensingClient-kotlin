@@ -2,11 +2,12 @@ package com.labs64.netlicensing.domain.entity.impl
 
 import com.labs64.netlicensing.domain.Constants
 import com.labs64.netlicensing.domain.entity.Country
+import jakarta.ws.rs.core.MultivaluedMap
 import java.math.BigDecimal
-import javax.ws.rs.core.MultivaluedMap
 
-class CountryImpl : BaseEntityImpl(), Country {
-
+class CountryImpl :
+    BaseEntityImpl(),
+    Country {
     override var code: String? = null
 
     override var name: String? = null

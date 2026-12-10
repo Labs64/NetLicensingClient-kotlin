@@ -7,7 +7,6 @@ import java.math.BigDecimal
 import java.util.Date
 
 interface Transaction : BaseEntity {
-
     var status: TransactionStatus?
 
     var source: TransactionSource?

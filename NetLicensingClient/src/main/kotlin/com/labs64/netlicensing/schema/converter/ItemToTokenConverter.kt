@@ -10,30 +10,37 @@ import com.labs64.netlicensing.schema.context.Item
 import com.labs64.netlicensing.util.DateUtils
 
 class ItemToTokenConverter : ItemToEntityBaseConverter<Token>() {
-
     @Throws(ConversionException::class)
     override fun convert(source: Item?): Token {
         val target = super.convert(source)
 
         source?.let {
             if (SchemaFunction.propertyByName(source.property, Constants.Token.EXPIRATION_TIME).value != null) {
-                target.expirationTime = DateUtils.parseDate(
-                    SchemaFunction.propertyByName(
-                        source.property, Constants.Token.EXPIRATION_TIME
-                    ).value
-                ).time
+                target.expirationTime =
+                    DateUtils
+                        .parseDate(
+                            SchemaFunction
+                                .propertyByName(
+                                    source.property,
+                                    Constants.Token.EXPIRATION_TIME,
+                                ).value,
+                        ).time
             }
 
-            target.tokenType = TokenType.parseString(
-                SchemaFunction.propertyByName(
-                    source.property,
-                    Constants.Token.TOKEN_TYPE
-                ).value
-            )
-            target.vendorNumber = SchemaFunction.propertyByName(
-                source.property,
-                Constants.Token.TOKEN_PROP_VENDORNUMBER
-            ).value
+            target.tokenType =
+                TokenType.parseString(
+                    SchemaFunction
+                        .propertyByName(
+                            source.property,
+                            Constants.Token.TOKEN_TYPE,
+                        ).value,
+                )
+            target.vendorNumber =
+                SchemaFunction
+                    .propertyByName(
+                        source.property,
+                        Constants.Token.TOKEN_PROP_VENDORNUMBER,
+                    ).value
 
             // Custom properties
             for (property in source.property) {
@@ -46,7 +53,5 @@ class ItemToTokenConverter : ItemToEntityBaseConverter<Token>() {
         return target
     }
 
-    public override fun newTarget(): Token {
-        return TokenImpl()
-    }
+    public override fun newTarget(): Token = TokenImpl()
 }
