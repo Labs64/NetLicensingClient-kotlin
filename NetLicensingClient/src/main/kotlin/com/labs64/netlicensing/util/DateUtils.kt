@@ -12,6 +12,7 @@ import java.util.TimeZone
 object DateUtils {
     private val UTC: TimeZone = TimeZone.getTimeZone("UTC")
 
+    @JvmStatic
     fun getCurrentDate(): Calendar = Calendar.getInstance(UTC)
 
     /**
@@ -19,6 +20,7 @@ object DateUtils {
      *
      * @throws IllegalArgumentException if the text is not a valid date-time.
      */
+    @JvmStatic
     fun parseDate(dateTime: String): Calendar {
         val instant =
             try {
@@ -36,8 +38,10 @@ object DateUtils {
     }
 
     /** Formats [date] as ISO 8601 in UTC, for example `2026-12-10T10:00:00Z`. */
+    @JvmStatic
     fun printDate(date: Calendar): String = DateTimeFormatter.ISO_INSTANT.format(date.toInstant())
 
     /** Formats [date] as ISO 8601 in UTC, for example `2026-12-10T10:00:00Z`. */
+    @JvmStatic
     fun printDate(date: Date): String = DateTimeFormatter.ISO_INSTANT.format(Instant.ofEpochMilli(date.time))
 }

@@ -45,6 +45,8 @@ ids against it, not against memory or another client.
 - Every unknown form field becomes a custom property on the server: a typo in a property name is stored silently,
   and a read-only property sent back (license `price`, `currency`) is refused. Entities send only what was set:
   boolean defaults are null, not false, so an update does not reset them.
+- There is no `vendorNumber` request parameter: the server stores it as a custom property of the entity, and a GET
+  with it answers 403 (checked live). `Context.setVendorNumber` is deprecated and sends nothing.
 - Bundles and notifications have no `forceCascade`; transactions cannot be deleted.
 - `sendOrderConfirmation` sends a real e-mail: never call it in tests or the demo.
 - Unknown enum values from the server (new transaction sources, statuses) must not fail a whole list:

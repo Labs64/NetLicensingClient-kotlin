@@ -21,15 +21,17 @@ class LicenseImpl :
 
     override var hidden: Boolean? = null
 
+    override var productModuleNumber: String? = null
+
     override var licensee: Licensee? = null
         set(licensee) {
-            licensee?.licenses!!.add(this)
+            licensee?.licenses?.add(this)
             field = licensee
         }
 
     override var licenseTemplate: LicenseTemplate? = null
         set(licenseTemplate) {
-            licenseTemplate?.licenses!!.add(this)
+            licenseTemplate?.licenses?.add(this)
             field = licenseTemplate
         }
 
@@ -60,6 +62,8 @@ class LicenseImpl :
                 reserved.add(Constants.PRICE)
                 reserved.add(Constants.CURRENCY)
                 reserved.add(Constants.License.HIDDEN)
+                reserved.add(Constants.ProductModule.PRODUCT_MODULE_NUMBER)
+                reserved.add(Constants.IN_USE)
                 reserved.add(Constants.Licensee.LICENSEE_NUMBER)
                 reserved.add(Constants.LicenseTemplate.LICENSE_TEMPLATE_NUMBER)
                 reserved.add(Constants.Transaction.TRANSACTION_NUMBER)

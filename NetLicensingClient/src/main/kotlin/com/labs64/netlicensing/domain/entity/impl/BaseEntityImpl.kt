@@ -6,6 +6,7 @@ import com.labs64.netlicensing.util.Visitable
 import jakarta.ws.rs.core.Form
 import jakarta.ws.rs.core.MultivaluedHashMap
 import jakarta.ws.rs.core.MultivaluedMap
+import java.math.BigDecimal
 import java.util.concurrent.ConcurrentHashMap
 
 abstract class BaseEntityImpl :
@@ -41,7 +42,7 @@ abstract class BaseEntityImpl :
         for ((key, value1) in asPropertiesMap()) {
             for (value in value1) {
                 if (value != null) {
-                    form.param(key, value.toString())
+                    form.param(key, if (value is BigDecimal) value.toPlainString() else value.toString())
                 }
             }
         }

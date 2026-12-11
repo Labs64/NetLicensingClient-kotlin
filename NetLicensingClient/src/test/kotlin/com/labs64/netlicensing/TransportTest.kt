@@ -80,22 +80,6 @@ class TransportTest {
     }
 
     @Test
-    fun `vendor number goes into the query of GET and the form of POST`() {
-        val context = server.vendorContext().setVendorNumber("V001")
-        server.enqueue(Xml.envelope(product()))
-        ProductService.get(context, "P001")
-        assertEquals("V001", server.lastRequest.query["vendorNumber"])
-
-        server.enqueue(Xml.envelope(product()))
-        ProductService.create(
-            context,
-            com.labs64.netlicensing.domain.entity.impl
-                .ProductImpl(),
-        )
-        assertEquals("V001", server.lastRequest.form["vendorNumber"])
-    }
-
-    @Test
     fun `path segments and filters are percent-encoded`() {
         server.enqueue(Xml.envelope(product("A/B {x}"), paging = true))
         ProductService.get(server.vendorContext(), "A/B {x}")

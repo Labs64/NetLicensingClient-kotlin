@@ -46,6 +46,9 @@ class ItemToLicenseConverter : ItemToEntityBaseConverter<License>() {
                         ).value,
                 )
 
+            target.productModuleNumber =
+                SchemaFunction.propertyByName(source.property, Constants.ProductModule.PRODUCT_MODULE_NUMBER).value
+
             // Custom properties
             for (property in source.property) {
                 if (!LicenseImpl.reservedProps.contains(property.name)) {

@@ -25,7 +25,12 @@ object NotificationService {
         )
     }
 
-    /** Returns the notification with the given number. */
+    /**
+     * Returns the notification with the given number.
+     *
+     * @throws ServiceException with error id NotFoundException (HTTP 400) when no entity has the given number.
+     * @throws MalformedArgumentsException when a number is blank.
+     */
     @Throws(NetLicensingException::class)
     @JvmStatic
     fun get(
@@ -55,7 +60,12 @@ object NotificationService {
             Notification::class.java,
         )
 
-    /** Updates the notification with the given number. */
+    /**
+     * Updates the notification with the given number.
+     *
+     * @throws ServiceException with error id NotFoundException (HTTP 400) when no entity has the given number.
+     * @throws MalformedArgumentsException when a number is blank.
+     */
     @Throws(NetLicensingException::class)
     @JvmStatic
     fun update(
@@ -73,7 +83,12 @@ object NotificationService {
         )
     }
 
-    /** Deletes the notification. */
+    /**
+     * Deletes the notification.
+     *
+     * @throws ServiceException with error id NotFoundException (HTTP 400) when no entity has the given number.
+     * @throws MalformedArgumentsException when a number is blank.
+     */
     @Throws(NetLicensingException::class)
     @JvmStatic
     fun delete(

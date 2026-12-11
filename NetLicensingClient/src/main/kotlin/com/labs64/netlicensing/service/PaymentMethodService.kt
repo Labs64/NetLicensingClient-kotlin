@@ -9,7 +9,12 @@ import com.labs64.netlicensing.util.CheckUtils
 
 /** Payment methods of the NetShop, such as PayPal and Stripe. They cannot be created or deleted. */
 object PaymentMethodService {
-    /** Returns the payment method with the given number, for example `PAYPAL`. */
+    /**
+     * Returns the payment method with the given number, for example `PAYPAL`.
+     *
+     * @throws ServiceException with error id NotFoundException (HTTP 400) when no entity has the given number.
+     * @throws MalformedArgumentsException when a number is blank.
+     */
     @Throws(NetLicensingException::class)
     @JvmStatic
     fun get(
@@ -39,7 +44,12 @@ object PaymentMethodService {
             PaymentMethod::class.java,
         )
 
-    /** Updates the payment method, for example to activate it. */
+    /**
+     * Updates the payment method, for example to activate it.
+     *
+     * @throws ServiceException with error id NotFoundException (HTTP 400) when no entity has the given number.
+     * @throws MalformedArgumentsException when a number is blank.
+     */
     @Throws(NetLicensingException::class)
     @JvmStatic
     fun update(

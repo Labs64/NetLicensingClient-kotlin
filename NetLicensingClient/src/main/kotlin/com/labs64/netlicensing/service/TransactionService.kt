@@ -26,7 +26,12 @@ object TransactionService {
         )
     }
 
-    /** Returns the transaction with the given number. */
+    /**
+     * Returns the transaction with the given number.
+     *
+     * @throws ServiceException with error id NotFoundException (HTTP 400) when no entity has the given number.
+     * @throws MalformedArgumentsException when a number is blank.
+     */
     @Throws(NetLicensingException::class)
     @JvmStatic
     fun get(
@@ -56,7 +61,12 @@ object TransactionService {
             Transaction::class.java,
         )
 
-    /** Updates the transaction with the given number. */
+    /**
+     * Updates the transaction with the given number.
+     *
+     * @throws ServiceException with error id NotFoundException (HTTP 400) when no entity has the given number.
+     * @throws MalformedArgumentsException when a number is blank.
+     */
     @Throws(NetLicensingException::class)
     @JvmStatic
     fun update(
@@ -74,7 +84,12 @@ object TransactionService {
         )
     }
 
-    /** Sends the order confirmation e-mail of the transaction to the customer. */
+    /**
+     * Sends the order confirmation e-mail of the transaction to the customer.
+     *
+     * @throws ServiceException with error id NotFoundException (HTTP 400) when no entity has the given number.
+     * @throws MalformedArgumentsException when a number is blank.
+     */
     @Throws(NetLicensingException::class)
     @JvmStatic
     fun sendOrderConfirmation(

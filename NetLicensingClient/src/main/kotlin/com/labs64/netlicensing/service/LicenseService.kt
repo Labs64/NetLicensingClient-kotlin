@@ -36,7 +36,12 @@ object LicenseService {
         return Requests.postItem(context, Constants.License.ENDPOINT_PATH, form, License::class.java)
     }
 
-    /** Returns the license with the given number. */
+    /**
+     * Returns the license with the given number.
+     *
+     * @throws ServiceException with error id NotFoundException (HTTP 400) when no entity has the given number.
+     * @throws MalformedArgumentsException when a number is blank.
+     */
     @Throws(NetLicensingException::class)
     @JvmStatic
     fun get(
@@ -64,6 +69,9 @@ object LicenseService {
      * Updates the license with the given number.
      *
      * @param transactionNumber optional transaction the change is linked to.
+     *
+     * @throws ServiceException with error id NotFoundException (HTTP 400) when no entity has the given number.
+     * @throws MalformedArgumentsException when a number is blank.
      */
     @Throws(NetLicensingException::class)
     @JvmStatic
@@ -84,7 +92,12 @@ object LicenseService {
         )
     }
 
-    /** Deletes the license. */
+    /**
+     * Deletes the license.
+     *
+     * @throws ServiceException with error id NotFoundException (HTTP 400) when no entity has the given number.
+     * @throws MalformedArgumentsException when a number is blank.
+     */
     @Throws(NetLicensingException::class)
     @JvmStatic
     fun delete(
