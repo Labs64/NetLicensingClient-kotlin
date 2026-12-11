@@ -23,7 +23,12 @@ object ProductService {
         return Requests.postItem(context, Constants.Product.ENDPOINT_PATH, product.asRequestForm(), Product::class.java)
     }
 
-    /** Returns the product with the given number. */
+    /**
+     * Returns the product with the given number.
+     *
+     * @throws ServiceException with error id NotFoundException (HTTP 400) when no entity has the given number.
+     * @throws MalformedArgumentsException when a number is blank.
+     */
     @Throws(NetLicensingException::class)
     @JvmStatic
     fun get(
@@ -51,7 +56,12 @@ object ProductService {
         filter: String?,
     ): Page<Product> = NetLicensingService.list(context, Constants.Product.ENDPOINT_PATH, Requests.filter(filter), Product::class.java)
 
-    /** Updates the product with the given number. A new number in [product] renames it. */
+    /**
+     * Updates the product with the given number. A new number in [product] renames it.
+     *
+     * @throws ServiceException with error id NotFoundException (HTTP 400) when no entity has the given number.
+     * @throws MalformedArgumentsException when a number is blank.
+     */
     @Throws(NetLicensingException::class)
     @JvmStatic
     fun update(
@@ -73,6 +83,9 @@ object ProductService {
      * Deletes the product.
      *
      * @param forceCascade also delete its product modules, licensees and the rest of what depends on it.
+     *
+     * @throws ServiceException with error id NotFoundException (HTTP 400) when no entity has the given number.
+     * @throws MalformedArgumentsException when a number is blank.
      */
     @Throws(NetLicensingException::class)
     @JvmStatic

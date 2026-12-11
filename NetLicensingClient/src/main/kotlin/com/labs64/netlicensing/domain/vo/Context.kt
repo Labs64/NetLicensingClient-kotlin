@@ -30,6 +30,7 @@ class Context : GenericContext<String>(String::class.java) {
 
     fun getPassword(): String? = getValue(Constants.PASSWORD)
 
+    /** Sets the API key; null removes it. */
     fun setApiKey(apiKey: String?): Context = this.setValue(Constants.Token.API_KEY, apiKey) as Context
 
     fun getApiKey(): String? = getValue(Constants.Token.API_KEY)
@@ -38,13 +39,21 @@ class Context : GenericContext<String>(String::class.java) {
 
     fun getSecurityMode(): SecurityMode? = getValue(Constants.SECURITY_MODE)?.let { SecurityMode.valueOf(it) }
 
+    /**
+     * Stores a vendor number in the context. It is not sent: the NetLicensing API has no such request parameter,
+     * and a form field of that name would be stored as a custom property of the entity.
+     */
+    @Deprecated("Has no effect on requests; NetLicensing takes the vendor from the credentials.")
     fun setVendorNumber(vendorNumber: String): Context = this.setValue(Constants.Vendor.VENDOR_NUMBER, vendorNumber) as Context
 
+    @Deprecated("Has no effect on requests; NetLicensing takes the vendor from the credentials.")
     fun getVendorNumber(): String? = getValue(Constants.Vendor.VENDOR_NUMBER)
 
     /**
      * Sets how long a request may take to connect, and then to receive the response. Defaults to
      * [DEFAULT_TIMEOUT]. A request that runs out of time fails with a `RestException`.
+     *
+     * @throws IllegalArgumentException if [timeout] is zero or negative.
      */
     fun setTimeout(timeout: Duration): Context {
         require(!timeout.isNegative && !timeout.isZero) { "Timeout must be positive" }

@@ -246,7 +246,7 @@ private class Demo(
     /** Deletes everything the demo created. Errors are reported, not thrown. */
     fun cleanUp() {
         section("Clean up")
-        attempt("tokens") { tokenNumbers.forEach { TokenService.delete(context, it) } }
+        tokenNumbers.forEach { number -> attempt("token $number") { TokenService.delete(context, number) } }
         attempt(notificationNumber) { NotificationService.delete(context, notificationNumber) }
         attempt(bundleNumber) { BundleService.delete(context, bundleNumber) }
         attempt(productNumber) { ProductService.delete(context, productNumber, true) }

@@ -13,12 +13,15 @@ open class GenericContext<T : Any>(
 
     fun containsKey(key: Class<*>): Boolean = getContextMap().containsKey(key.name)
 
+    /** Stores [value] under [key]; a null [value] removes the key. */
     fun setValue(
         key: String,
         value: T?,
     ): GenericContext<T> {
-        value?.let {
-            getContextMap().put(key, value)
+        if (value == null) {
+            getContextMap().remove(key)
+        } else {
+            getContextMap()[key] = value
         }
         return this
     }
@@ -26,12 +29,7 @@ open class GenericContext<T : Any>(
     fun setValue(
         key: Class<*>,
         value: T?,
-    ): GenericContext<T> =
-        if (value == null) {
-            this
-        } else {
-            setValue(key.name, value)
-        }
+    ): GenericContext<T> = setValue(key.name, value)
 
     fun setValue(value: T?): GenericContext<T> =
         if (value == null) {
@@ -51,11 +49,14 @@ open class GenericContext<T : Any>(
 
     fun getValue(key: Class<*>): T? = getValue(key.name)
 
+    /** Stores [value] under [key]; a null [value] removes the key. */
     fun setObject(
         key: String,
         value: Any?,
     ): GenericContext<T> {
-        value?.let {
+        if (value == null) {
+            getContextMap().remove(key)
+        } else {
             getContextMap()[key] = value
         }
         return this
@@ -64,12 +65,7 @@ open class GenericContext<T : Any>(
     fun setObject(
         key: Class<*>,
         value: Any?,
-    ): GenericContext<T> =
-        if (value == null) {
-            this
-        } else {
-            setObject(key.name, value)
-        }
+    ): GenericContext<T> = setObject(key.name, value)
 
     fun setObject(value: Any?): GenericContext<T> =
         if (value == null) {

@@ -25,7 +25,12 @@ object BundleService {
         return Requests.postItem(context, Constants.Bundle.ENDPOINT_PATH, bundle.asRequestForm(), Bundle::class.java)
     }
 
-    /** Returns the bundle with the given number. */
+    /**
+     * Returns the bundle with the given number.
+     *
+     * @throws ServiceException with error id NotFoundException (HTTP 400) when no entity has the given number.
+     * @throws MalformedArgumentsException when a number is blank.
+     */
     @Throws(NetLicensingException::class)
     @JvmStatic
     fun get(
@@ -49,7 +54,12 @@ object BundleService {
         filter: String?,
     ): Page<Bundle> = NetLicensingService.list(context, Constants.Bundle.ENDPOINT_PATH, Requests.filter(filter), Bundle::class.java)
 
-    /** Updates the bundle with the given number. */
+    /**
+     * Updates the bundle with the given number.
+     *
+     * @throws ServiceException with error id NotFoundException (HTTP 400) when no entity has the given number.
+     * @throws MalformedArgumentsException when a number is blank.
+     */
     @Throws(NetLicensingException::class)
     @JvmStatic
     fun update(
@@ -67,7 +77,12 @@ object BundleService {
         )
     }
 
-    /** Deletes the bundle. Licenses already created from it stay. */
+    /**
+     * Deletes the bundle. Licenses already created from it stay.
+     *
+     * @throws ServiceException with error id NotFoundException (HTTP 400) when no entity has the given number.
+     * @throws MalformedArgumentsException when a number is blank.
+     */
     @Throws(NetLicensingException::class)
     @JvmStatic
     fun delete(
@@ -83,6 +98,9 @@ object BundleService {
      *
      * @param transactionNumber optional transaction the licenses are linked to.
      * @return the created licenses, one per license template of the bundle.
+     *
+     * @throws ServiceException with error id NotFoundException (HTTP 400) when no entity has the given number.
+     * @throws MalformedArgumentsException when a number is blank.
      */
     @JvmOverloads
     @Throws(NetLicensingException::class)

@@ -12,6 +12,9 @@ interface License : BaseEntity {
 
     var hidden: Boolean?
 
+    /** The product module of the license template. Read-only: NetLicensing sets it, and it is never sent back. */
+    var productModuleNumber: String?
+
     var licensee: Licensee?
 
     var licenseTemplate: LicenseTemplate?

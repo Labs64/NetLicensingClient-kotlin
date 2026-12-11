@@ -24,7 +24,12 @@ object ProductModuleService {
         return Requests.postItem(context, Constants.ProductModule.ENDPOINT_PATH, form, ProductModule::class.java)
     }
 
-    /** Returns the product module with the given number. */
+    /**
+     * Returns the product module with the given number.
+     *
+     * @throws ServiceException with error id NotFoundException (HTTP 400) when no entity has the given number.
+     * @throws MalformedArgumentsException when a number is blank.
+     */
     @Throws(NetLicensingException::class)
     @JvmStatic
     fun get(
@@ -54,7 +59,12 @@ object ProductModuleService {
             ProductModule::class.java,
         )
 
-    /** Updates the product module with the given number. */
+    /**
+     * Updates the product module with the given number.
+     *
+     * @throws ServiceException with error id NotFoundException (HTTP 400) when no entity has the given number.
+     * @throws MalformedArgumentsException when a number is blank.
+     */
     @Throws(NetLicensingException::class)
     @JvmStatic
     fun update(
@@ -72,7 +82,12 @@ object ProductModuleService {
         )
     }
 
-    /** Deletes the product module; [forceCascade] also deletes what depends on it. */
+    /**
+     * Deletes the product module; [forceCascade] also deletes what depends on it.
+     *
+     * @throws ServiceException with error id NotFoundException (HTTP 400) when no entity has the given number.
+     * @throws MalformedArgumentsException when a number is blank.
+     */
     @Throws(NetLicensingException::class)
     @JvmStatic
     fun delete(

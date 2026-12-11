@@ -27,7 +27,12 @@ object LicenseTemplateService {
         return Requests.postItem(context, Constants.LicenseTemplate.ENDPOINT_PATH, form, LicenseTemplate::class.java)
     }
 
-    /** Returns the license template with the given number. */
+    /**
+     * Returns the license template with the given number.
+     *
+     * @throws ServiceException with error id NotFoundException (HTTP 400) when no entity has the given number.
+     * @throws MalformedArgumentsException when a number is blank.
+     */
     @Throws(NetLicensingException::class)
     @JvmStatic
     fun get(
@@ -57,7 +62,12 @@ object LicenseTemplateService {
             LicenseTemplate::class.java,
         )
 
-    /** Updates the license template with the given number. */
+    /**
+     * Updates the license template with the given number.
+     *
+     * @throws ServiceException with error id NotFoundException (HTTP 400) when no entity has the given number.
+     * @throws MalformedArgumentsException when a number is blank.
+     */
     @Throws(NetLicensingException::class)
     @JvmStatic
     fun update(
@@ -75,7 +85,12 @@ object LicenseTemplateService {
         )
     }
 
-    /** Deletes the license template; [forceCascade] also deletes the licenses created from it. */
+    /**
+     * Deletes the license template; [forceCascade] also deletes the licenses created from it.
+     *
+     * @throws ServiceException with error id NotFoundException (HTTP 400) when no entity has the given number.
+     * @throws MalformedArgumentsException when a number is blank.
+     */
     @Throws(NetLicensingException::class)
     @JvmStatic
     fun delete(

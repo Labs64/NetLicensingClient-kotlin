@@ -12,7 +12,12 @@ import com.labs64.netlicensing.util.CheckUtils
  * updated; delete and create them instead.
  */
 object TokenService {
-    /** Returns the token with the given number. */
+    /**
+     * Returns the token with the given number.
+     *
+     * @throws ServiceException with error id NotFoundException (HTTP 400) when no entity has the given number.
+     * @throws MalformedArgumentsException when a number is blank.
+     */
     @Throws(NetLicensingException::class)
     @JvmStatic
     fun get(
@@ -50,7 +55,12 @@ object TokenService {
         return Requests.postItem(context, Constants.Token.ENDPOINT_PATH, token.asRequestForm(), Token::class.java)
     }
 
-    /** Deletes the token. */
+    /**
+     * Deletes the token.
+     *
+     * @throws ServiceException with error id NotFoundException (HTTP 400) when no entity has the given number.
+     * @throws MalformedArgumentsException when a number is blank.
+     */
     @Throws(NetLicensingException::class)
     @JvmStatic
     fun delete(

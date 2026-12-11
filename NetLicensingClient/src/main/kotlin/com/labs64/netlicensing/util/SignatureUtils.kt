@@ -62,6 +62,7 @@ object SignatureUtils {
      * @throws BadSignatureException if the signature is missing or does not match.
      */
     @Throws(BadSignatureException::class)
+    @JvmStatic
     fun check(
         context: Context,
         response: Netlicensing,
@@ -87,6 +88,7 @@ object SignatureUtils {
      * @throws NetLicensingException if [xml] is not well-formed.
      */
     @Throws(NetLicensingException::class)
+    @JvmStatic
     fun check(
         context: Context,
         xml: String,
@@ -105,6 +107,7 @@ object SignatureUtils {
      * @throws SignatureException if the key is unusable or the signature is missing or does not match.
      */
     @Throws(SignatureException::class)
+    @JvmStatic
     fun check(
         response: Netlicensing,
         publicKeyByteArray: ByteArray,

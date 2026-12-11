@@ -39,10 +39,10 @@ class ProductDiscountImpl :
     var stringAmount: String
         get() {
             if (amountFix != null) {
-                return amountFix.toString()
+                return amountFix!!.toPlainString()
             }
             return if (amountPercent != null) {
-                amountPercent.toString() + "%"
+                amountPercent!!.toPlainString() + "%"
             } else {
                 "Error"
             }
@@ -63,7 +63,7 @@ class ProductDiscountImpl :
 
     override fun toString(): String {
         val builder = StringBuilder()
-        builder.append(totalPrice)
+        builder.append(totalPrice?.toPlainString())
         builder.append(";")
         builder.append(currency)
         builder.append(";")

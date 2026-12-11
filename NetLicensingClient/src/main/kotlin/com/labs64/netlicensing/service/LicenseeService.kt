@@ -29,7 +29,12 @@ object LicenseeService {
         return Requests.postItem(context, Constants.Licensee.ENDPOINT_PATH, form, Licensee::class.java)
     }
 
-    /** Returns the licensee with the given number. */
+    /**
+     * Returns the licensee with the given number.
+     *
+     * @throws ServiceException with error id NotFoundException (HTTP 400) when no entity has the given number.
+     * @throws MalformedArgumentsException when a number is blank.
+     */
     @Throws(NetLicensingException::class)
     @JvmStatic
     fun get(
@@ -59,7 +64,12 @@ object LicenseeService {
             Licensee::class.java,
         )
 
-    /** Updates the licensee with the given number. */
+    /**
+     * Updates the licensee with the given number.
+     *
+     * @throws ServiceException with error id NotFoundException (HTTP 400) when no entity has the given number.
+     * @throws MalformedArgumentsException when a number is blank.
+     */
     @Throws(NetLicensingException::class)
     @JvmStatic
     fun update(
@@ -77,7 +87,12 @@ object LicenseeService {
         )
     }
 
-    /** Deletes the licensee; [forceCascade] also deletes its licenses. */
+    /**
+     * Deletes the licensee; [forceCascade] also deletes its licenses.
+     *
+     * @throws ServiceException with error id NotFoundException (HTTP 400) when no entity has the given number.
+     * @throws MalformedArgumentsException when a number is blank.
+     */
     @Throws(NetLicensingException::class)
     @JvmStatic
     fun delete(
@@ -93,7 +108,12 @@ object LicenseeService {
         )
     }
 
-    /** Validates the licensee; same as [ValidationService.validate]. */
+    /**
+     * Validates the licensee; same as [ValidationService.validate].
+     *
+     * @throws ServiceException with error id NotFoundException (HTTP 400) when no entity has the given number.
+     * @throws MalformedArgumentsException when a number is blank.
+     */
     @Throws(NetLicensingException::class)
     @JvmStatic
     fun validate(
@@ -106,6 +126,9 @@ object LicenseeService {
     /**
      * Moves the licenses of [sourceLicenseeNumber] to the licensee [number]. The source licensee must be marked for
      * transfer (`markedForTransfer`), and both licensees must be active.
+     *
+     * @throws ServiceException with error id NotFoundException (HTTP 400) when no entity has the given number.
+     * @throws MalformedArgumentsException when a number is blank.
      */
     @Throws(NetLicensingException::class)
     @JvmStatic

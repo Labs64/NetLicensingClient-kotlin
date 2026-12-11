@@ -95,6 +95,8 @@ object NetLicensingService {
      * @return the response, or null when it has no content (HTTP 204).
      * @throws ServiceException if NetLicensing rejected the request.
      * @throws RestException if no usable response was received.
+     * @throws WrongResponseFormatException if a successful response is not NetLicensing XML.
+     * @throws MalformedArgumentsException if the context has no usable credentials or base URL.
      */
     @Throws(NetLicensingException::class)
     @JvmStatic
@@ -134,23 +136,12 @@ object NetLicensingService {
     ): RawResponse {
         CheckUtils.paramNotNull(context, "context")
 
-        var form = request
-        var query = queryParams
-        val vendorNumber = context.getVendorNumber()
-        if (!vendorNumber.isNullOrBlank()) {
-            if (HttpMethod.POST == method) {
-                form = (form ?: Form()).param(Constants.Vendor.VENDOR_NUMBER, vendorNumber)
-            } else {
-                query = (query ?: HashMap()).also { it[Constants.Vendor.VENDOR_NUMBER] = vendorNumber }
-            }
-        }
-
         val restProvider = RestProviderJersey(context.getBaseUrl()!!)
         configure(restProvider, context)
         restProvider.accept(accept)
         restProvider.timeout(context.getTimeout())
 
-        val response = restProvider.call(method, urlTemplate, form, String::class.java, query)
+        val response = restProvider.call(method, urlTemplate, request, String::class.java, queryParams)
         val raw = RawResponse(response.statusCode, response.headers, response.contentType, response.entity)
 
         if (raw.statusCode in 200..299) {

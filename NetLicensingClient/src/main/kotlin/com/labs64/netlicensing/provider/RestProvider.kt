@@ -1,5 +1,6 @@
 package com.labs64.netlicensing.provider
 
+import com.labs64.netlicensing.exception.MalformedArgumentsException
 import com.labs64.netlicensing.exception.RestException
 import com.labs64.netlicensing.provider.auth.Authentication
 import java.time.Duration
@@ -9,6 +10,8 @@ interface RestProvider {
     interface Configuration {
         val userAgent: String
 
+        /** Has no effect: the provider logs nothing. */
+        @Deprecated("Has no effect; the provider logs nothing.")
         val isLoggingEnabled: Boolean
     }
 
@@ -21,8 +24,9 @@ interface RestProvider {
      * @param responseType type to read the body as; the client always reads `String`.
      * @param queryParams query parameters; null values are skipped.
      * @throws RestException if no response was received.
+     * @throws MalformedArgumentsException if the base URL or the path cannot be used.
      */
-    @Throws(RestException::class)
+    @Throws(RestException::class, MalformedArgumentsException::class)
     fun <REQ, RES> call(
         method: String,
         urlTemplate: String,

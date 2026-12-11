@@ -11,7 +11,7 @@ class LicenseeImpl :
     Licensee {
     override var product: Product? = null
         set(product) {
-            product?.licensees!!.add(this)
+            product?.licensees?.add(this)
             field = product
         }
 

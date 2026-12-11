@@ -5,6 +5,7 @@ import com.labs64.netlicensing.exception.MalformedArgumentsException
 /** Argument checks. They throw [MalformedArgumentsException] before any request is sent. */
 object CheckUtils {
     @Throws(MalformedArgumentsException::class)
+    @JvmStatic
     fun paramNotNull(
         parameter: Any?,
         parameterName: String,
@@ -15,6 +16,7 @@ object CheckUtils {
     }
 
     @Throws(MalformedArgumentsException::class)
+    @JvmStatic
     fun paramNotEmpty(
         parameter: String?,
         parameterName: String,

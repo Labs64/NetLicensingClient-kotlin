@@ -1,5 +1,6 @@
 package com.labs64.netlicensing.provider
 
+import com.labs64.netlicensing.exception.MalformedArgumentsException
 import com.labs64.netlicensing.exception.RestException
 import com.labs64.netlicensing.provider.auth.Authentication
 import com.labs64.netlicensing.util.PackageUtils
@@ -45,17 +46,23 @@ class RestProviderJersey(
         responseType: Class<RES>,
         queryParams: Map<String, Any?>?,
     ): RestResponse<RES> {
-        var target = client.target(basePath).path(urlTemplate)
-        queryParams?.forEach { (name, value) ->
-            if (value != null) {
-                target = target.queryParam(name, encodeQueryValue(value.toString()))
-            }
-        }
-
         val builder =
-            target
-                .request(acceptType)
-                .header(HttpHeaders.USER_AGENT, configuration!!.userAgent)
+            try {
+                var target = client.target(basePath).path(urlTemplate)
+                queryParams?.forEach { (name, value) ->
+                    if (value != null) {
+                        target = target.queryParam(name, encodeQueryValue(value.toString()))
+                    }
+                }
+                target
+                    .request(acceptType)
+                    .header(HttpHeaders.USER_AGENT, configuration!!.userAgent)
+            } catch (e: IllegalArgumentException) {
+                throw MalformedArgumentsException("The base URL is not usable: ${e.message}", e)
+            } catch (e: IllegalStateException) {
+                // Jersey builds the URI when the request is created
+                throw MalformedArgumentsException("The base URL is not usable: ${e.message}", e)
+            }
         authentication?.let { builder.header(HttpHeaders.AUTHORIZATION, basicAuthorization(it)) }
         timeout?.let {
             val millis = it.toMillis().coerceAtMost(Int.MAX_VALUE.toLong()).toInt()
