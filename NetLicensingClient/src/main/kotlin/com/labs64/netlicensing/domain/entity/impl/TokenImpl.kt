@@ -36,7 +36,12 @@ class TokenImpl :
         val map = super.asPropertiesMap()
         map.add(Constants.Token.EXPIRATION_TIME, expirationTime?.let { DateUtils.printDate(it) })
         map.add(Constants.Token.TOKEN_TYPE, tokenType)
-        // vendorNumber is read-only: NetLicensing takes it from the credentials.
+        // Set by NetLicensing and not sent back: they stay readable as properties.
+        // vendorNumber comes from the credentials.
+        map.remove(Constants.Token.TOKEN_PROP_VENDORNUMBER)
+        map.remove(Constants.Token.TOKEN_PROP_SHOP_URL)
+        map.remove(Constants.Token.TOKEN_PROP_CUSTOMER_PORTAL_URL)
+        map.remove("oAuth")
         return map
     }
 
