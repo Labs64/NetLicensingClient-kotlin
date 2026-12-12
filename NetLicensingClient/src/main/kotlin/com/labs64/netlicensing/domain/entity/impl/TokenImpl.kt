@@ -4,6 +4,7 @@ import com.labs64.netlicensing.domain.Constants
 import com.labs64.netlicensing.domain.entity.Token
 import com.labs64.netlicensing.domain.vo.TokenType
 import com.labs64.netlicensing.util.DateUtils
+import jakarta.ws.rs.core.Form
 import jakarta.ws.rs.core.MultivaluedMap
 import java.util.Date
 
@@ -32,11 +33,24 @@ class TokenImpl :
     val tokenProperties: Map<String, String>?
         get() = properties
 
+    // Set by NetLicensing and not sent back; toString() still shows them. vendorNumber comes from the credentials.
+    override fun asRequestForm(): Form {
+        val form = super.asRequestForm()
+        form.asMap().keys.removeAll(
+            setOf(
+                Constants.Token.TOKEN_PROP_VENDORNUMBER,
+                Constants.Token.TOKEN_PROP_SHOP_URL,
+                Constants.Token.TOKEN_PROP_CUSTOMER_PORTAL_URL,
+                "oAuth",
+            ),
+        )
+        return form
+    }
+
     override fun asPropertiesMap(): MultivaluedMap<String, Any> {
         val map = super.asPropertiesMap()
         map.add(Constants.Token.EXPIRATION_TIME, expirationTime?.let { DateUtils.printDate(it) })
         map.add(Constants.Token.TOKEN_TYPE, tokenType)
-        // vendorNumber is read-only: NetLicensing takes it from the credentials.
         return map
     }
 
