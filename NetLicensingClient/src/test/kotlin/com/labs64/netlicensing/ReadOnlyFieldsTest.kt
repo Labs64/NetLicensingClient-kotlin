@@ -1,5 +1,6 @@
 package com.labs64.netlicensing
 
+import com.labs64.netlicensing.domain.entity.impl.TokenImpl
 import com.labs64.netlicensing.domain.vo.Context
 import com.labs64.netlicensing.service.BundleService
 import com.labs64.netlicensing.service.LicenseService
@@ -13,6 +14,7 @@ import com.labs64.netlicensing.support.FakeServer
 import com.labs64.netlicensing.support.Xml
 import com.labs64.netlicensing.support.resource
 import com.labs64.netlicensing.support.vendorContext
+import org.junit.jupiter.api.Test
 import org.junit.jupiter.params.ParameterizedTest
 import org.junit.jupiter.params.provider.ValueSource
 import kotlin.test.assertEquals
@@ -42,6 +44,14 @@ class ReadOnlyFieldsTest {
             assertEquals(emptySet(), keys intersect readOnly.keys)
             assertTrue(keys.containsAll(sent.keys + "myCustom"))
         }
+    }
+
+    @Test
+    fun `token toString still shows the links`() {
+        val token = TokenImpl().apply { addProperty("shopURL", "https://shop.example.com") }
+
+        assertTrue("shopURL=https://shop.example.com" in token.toString())
+        assertTrue("shopURL" !in token.asRequestForm().asMap().keys)
     }
 
     private fun roundTrip(
