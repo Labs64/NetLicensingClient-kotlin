@@ -72,7 +72,7 @@
 
         <kotlin.version>2.5.0</kotlin.version>
         <jersey.version>4.0.3</jersey.version>
-        <jaxb-runtime.version>4.0.9</jaxb-runtime.version>
+        <jaxb-runtime.version>4.0.10</jaxb-runtime.version>
         <junit.version>6.1.3</junit.version>
 
         <jaxb-maven-plugin.version>4.0.16</jaxb-maven-plugin.version>
